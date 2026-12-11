@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="EQAA Map">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>EQ AA · แผนผังเครื่อง</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1f2a37;--mute:#6b7785;--line:#d5e3e6;--soft:#f3f6f8;--navy:#05538D;--teal:#148790}
+*{box-sizing:border-box}body{margin:0;font-family:Sarabun,Tahoma,sans-serif;color:var(--ink);background:#eef2f5}
+header{background:#1f2a37;color:#fff;padding:14px 28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}header h1{font-size:19px;margin:0}header span{color:#b8c4cf;font-size:13px}
+main{padding:20px 28px}.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.find{margin-bottom:16px}.find label{display:block;margin-bottom:8px}.note{color:var(--mute);font-size:13px}
+.frow{display:flex;gap:8px}.frow input{flex:1;font:inherit;font-size:20px;padding:10px 14px;border:2px solid var(--navy);border-radius:6px;text-transform:uppercase;letter-spacing:.5px;min-width:0}
+.frow button{font:inherit;font-size:16px;font-weight:600;padding:0 22px;border:0;border-radius:6px;background:var(--navy);color:#fff;cursor:pointer}.frow button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+#res{margin-top:12px}.hit{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:#FFF6E5;border:1px solid #f5a623;border-radius:6px;padding:12px 16px}.hit .big{font-size:22px;font-weight:700}.hit .where{font-size:16px}.hit .where b{color:#c2410c}
+.miss{background:#fdecea;border:1px solid #e07a5f;border-radius:6px;padding:10px 14px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chips button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:3px 10px;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}.top h2{margin:0;font-size:17px}
+select{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:#fff}
+.wrap{overflow-x:auto;background:#f7fafb;background-image:radial-gradient(#dfe7ea 1px,transparent 1px);background-size:14px 14px;border:1px solid var(--line);border-radius:8px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(14,minmax(42px,1fr)) 28px repeat(14,minmax(42px,1fr));gap:5px;min-width:1320px}
+.c{position:relative;height:76px;border-radius:8px;background:#fff;border:1px solid #d3dde2;box-shadow:0 1px 0 #c4d0d6,0 2px 6px rgba(16,42,67,.06);display:flex;flex-direction:column;cursor:pointer;overflow:hidden;transition:transform .12s,box-shadow .12s}
+.c .m{background:var(--sd,#8a99a3);color:#fff;font-size:8.5px;font-weight:700;letter-spacing:.2px;text-align:center;padding:2px 2px 1px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c .bd{flex:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(#fff,#f3f7f9)}
+.c b{font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.3px}.c b small{font-size:10px;color:var(--mute);font-weight:600;margin-right:1px}
+.c .led{position:absolute;right:4px;bottom:20px;width:5px;height:5px;border-radius:50%;background:#c8d3d8}
+.c:hover{transform:translateY(-3px);box-shadow:0 1px 0 #c4d0d6,0 8px 16px rgba(16,42,67,.2);z-index:2}
+.c.found{border-color:#d97706;z-index:3;transform:scale(1.15);animation:pulse 1.2s ease-in-out infinite;overflow:visible}
+.c.found .m{background:#b45309;border-radius:7px 7px 0 0}.c.found .bd{background:#f59e0b}.c.found .aa{border-radius:0 0 7px 7px}.c.found b,.c.found b small{color:#fff}.c.found .led{background:#fff}
+.c.found .pin{position:absolute;top:-26px;left:50%;transform:translateX(-50%);width:22px;height:22px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.7)}50%{box-shadow:0 0 0 14px rgba(245,158,11,0)}}
+.sp{height:10px}
+.aisle{position:relative;background:linear-gradient(90deg,#86d97a,#a6e69a 50%,#86d97a);margin:-3px 0}
+.aisle::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed rgba(255,255,255,.85)}
+.aisle.lab::before{content:"ทางเดิน";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);font-size:11px;font-weight:700;color:#2f6b25;background:#a6e69a;padding:0 4px;white-space:nowrap;z-index:1}
+.wall{position:relative;height:16px;border-radius:3px;background:repeating-linear-gradient(135deg,#6fd0dd 0 6px,#8fdde7 6px 12px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.wall span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;color:#0e5a66;background:#bdeef4;padding:0 6px;border-radius:3px}
+.zone{font-size:11px;font-weight:700;color:var(--mute);letter-spacing:.5px;padding:2px 2px 0}
+.leg{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:12.5px;color:var(--mute)}.leg i{display:inline-block;width:14px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}.leg i.sd{width:5px;height:14px;border:0;border-radius:1px}
+@media(max-width:900px){main{padding:12px}header{padding:12px}.frow input{font-size:18px}}
+
+[hidden]{display:none!important}
+.edb{margin-left:auto;font:inherit;font-size:14px;font-weight:600;padding:7px 14px;border:0;border-radius:6px;background:#f59e0b;color:#1f2a37;cursor:pointer}
+.b{font:inherit;font-size:13px;padding:6px 11px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;color:var(--ink)}.b:hover{background:var(--soft)}.b:disabled{opacity:.4;cursor:default}.b.p{background:var(--navy);color:#fff;border-color:var(--navy)}.dg{color:#b91c1c}
+.tb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;padding:8px 10px;background:#fff8e6;border:1px solid #f5c26b;border-radius:8px}.tb .sep{width:1px;height:22px;background:#e5cf9d}
+#bn{margin-bottom:10px;font-size:13px;color:#7a4b00}
+.grid.ed{grid-template-columns:34px repeat(14,minmax(42px,1fr)) 28px repeat(14,minmax(42px,1fr));min-width:1380px}
+.rl{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;background:#6b7785;border-radius:4px;cursor:pointer;user-select:none}.rl.w{background:#0e8a9b}.rl:hover{background:var(--navy)}
+.slot{min-height:34px;border:1.5px dashed #c5d3d9;border-radius:6px;cursor:pointer}.slot:hover,.over{background:#e3f0ff!important;border-color:var(--navy)!important}
+body.ed .c{cursor:grab}.c.sel{outline:3px solid #7c3aed;z-index:3}.c.over{outline:3px dashed var(--navy)}
+#pn{position:fixed;right:0;top:0;bottom:0;width:320px;max-width:100%;background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.18);padding:16px;overflow:auto;z-index:50}
+#pn h3{margin:0 0 10px}#pn label{display:block;font-size:12.5px;color:var(--mute);margin-bottom:9px}#pn input{display:block;width:100%;font:inherit;font-size:15px;padding:7px 9px;border:1px solid #bccad0;border-radius:6px;margin-top:3px;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.act{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#rm{position:fixed;z-index:60;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.22);padding:6px;width:285px;max-height:calc(100vh - 16px);overflow:auto;display:flex;flex-direction:column;gap:2px}#rm b{font-size:12px;color:var(--mute);padding:4px 8px}
+#rm button{text-align:left;font:inherit;font-size:14px;padding:5px 8px;border:0;background:none;border-radius:6px;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:10px;-webkit-appearance:none}#rm button.dg{color:#b91c1c}#rm .mi{flex:none;width:30px;height:30px;border-radius:7px;background:#f3f6f8;border:1px solid #e2e8ec;display:flex;align-items:center;justify-content:center}#rm .mi svg{width:22px;height:22px}#rm button:hover{background:var(--soft)}
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}.mb{background:#fff;border-radius:10px;width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;padding:14px}
+.mh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.mh h3{margin:0;margin-right:auto}.mh input{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px}
+.ts{overflow:auto;border:1px solid var(--line);border-radius:6px}.ts table{border-collapse:collapse;width:100%;font-size:13px}.ts th{position:sticky;top:0;background:var(--soft);text-align:left;padding:6px 8px;z-index:1}.ts td{padding:2px 4px;border-top:1px solid #edf2f4}
+.ts input{width:100%;font:inherit;font-size:13px;padding:4px 6px;border:1px solid transparent;border-radius:4px;background:transparent}.ts input:focus,.ts input:hover{border-color:#9db4bd;background:#fff}.ts .kr,.ts .kc,.ts .kno{width:62px}.ts .ka{min-width:130px}.ts .kmc,.ts .kmdl,.ts .kst{min-width:140px}
+
+.fx{min-height:34px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:12px;font-weight:700;text-align:center;overflow:hidden;position:relative;user-select:none}.fx span{position:relative;z-index:1;padding:0 4px;line-height:1.15}body.ed .fx{cursor:grab}.fx.sel{outline:3px solid #7c3aed;z-index:3}
+.k-aisle{background:linear-gradient(90deg,#86d97a,#a6e69a 50%,#86d97a);color:#2f6b25;border-radius:3px}.k-aisle::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed rgba(255,255,255,.85)}
+.k-pillar{background:radial-gradient(circle,#4b5660 0 36%,#a3aeb7 38%);border:1px solid #7b8791;color:#fff}
+.k-table{background:repeating-linear-gradient(90deg,#dcab6b 0 10px,#d29c58 10px 20px);border:1px solid #9a6a2a;box-shadow:0 2px 0 #b98440;color:#4a2f0b}
+.k-door{background:#e3f0ff;border:2px dashed #3b82f6;color:#1d4ed8}
+.k-note{background:#fff;border:1.5px dashed #94a3b8;color:#475569}
+#pf{position:fixed;right:0;top:0;bottom:0;width:320px;max-width:100%;background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.18);padding:16px;overflow:auto;z-index:50}#pf h3{margin:0 0 10px}#pf label{display:block;font-size:12.5px;color:var(--mute);margin-bottom:9px}#pf input,#pf select{display:block;width:100%;font:inherit;font-size:15px;padding:7px 9px;border:1px solid #bccad0;border-radius:6px;margin-top:3px;color:var(--ink)}
+.c .aa{background:#64748b;color:#fff;font-size:9.5px;font-weight:700;letter-spacing:.4px;text-align:center;line-height:16px;height:16px;flex:none}
+.c .aa.no{background:#e2e8ec;color:#94a3ad}
+#pn .ckl{display:flex;align-items:center;gap:6px;color:var(--ink)}#pn .ckl input{display:inline-block;width:auto;margin:0}
+.ha{position:relative;height:24px;border-radius:4px;background:linear-gradient(180deg,#86d97a,#a6e69a 50%,#86d97a);margin:0 -3px}
+.ha::after{content:"";position:absolute;left:6px;right:6px;top:50%;border-top:2px dashed rgba(255,255,255,.9)}
+.ha span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;color:#2f6b25;background:#a6e69a;padding:0 6px;border-radius:3px;z-index:1}
+.rl.h{background:#5fae52}
+
+.who{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:12.5px;color:#cbd5e1}.who .chip{background:#334155;color:#e2e8f0;border-radius:12px;padding:2px 10px;font-weight:600}.who .chip.ok{background:#14532d;color:#bbf7d0}.who .chip.ro{background:#475569}
+header .edb{margin-left:0}
+.sync{font-size:12.5px;color:var(--mute);margin:-4px 0 10px}
+.mig{background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:13.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chk{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:4px}
+#zp{margin-bottom:10px;border:1px solid #c9d5db;background:#fbfcfd;border-radius:8px;padding:12px 14px}
+#zp table{border-collapse:collapse;width:100%;font-size:13px}#zp th{text-align:left;color:var(--mute);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line)}#zp td{padding:4px 6px;border-bottom:1px solid #eef2f4}
+#zp input[type=text]{font:inherit;font-size:13px;padding:4px 7px;border:1px solid var(--line);border-radius:4px;width:100%}#zp input[type=color]{width:30px;height:24px;border:0;padding:0;background:none;cursor:pointer}
+#zp tr.zact{background:#eaf3fb}#zp .zb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:13px}#zp .zb input[type=text]{width:70px}
+body.zm .c{cursor:crosshair!important}
+.dm-bg{position:fixed;inset:0;background:rgba(15,23,32,.45);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}.dm-bg.show{display:flex}
+.dm{background:#fff;border-radius:10px;width:min(480px,100%);max-height:100%;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dm .dmh{background:var(--hd,#1f2a37);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.dm .dmh .t1{font-size:13px;opacity:.85}.dm .dmh .t2{font-size:22px;font-weight:700;line-height:1.2}
+.dm .dmh button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:6px;width:30px;height:30px;font-size:18px;cursor:pointer;flex:none}
+.aab{display:inline-block;background:#64748b;color:#fff;font-weight:700;font-size:12px;padding:1px 8px;border-radius:4px;margin-right:6px}
+.dm dl{margin:0;padding:12px 18px;display:grid;grid-template-columns:120px 1fr;gap:7px 10px;font-size:14px}.dm dt{color:var(--mute)}.dm dd{margin:0;font-weight:600}
+.zs{margin:0 18px 12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.zs .zh{padding:8px 12px;font-weight:700;display:flex;align-items:center;gap:8px;background:var(--soft)}.zs .zh i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.zs table{width:100%;border-collapse:collapse;font-size:14px}.zs td{padding:7px 12px;border-top:1px solid #eef2f4}.zs td:first-child{color:var(--mute);width:150px;white-space:nowrap}
+.none{color:var(--mute);font-weight:400}
+.hl{margin:0 18px 16px;font-size:12.5px}.hl h4{margin:0 0 6px;font-size:13px;color:var(--mute)}.hl li{margin-bottom:4px}.hl ul{margin:0;padding-left:18px}
+.hit .dbtn{font:inherit;font-size:14px;font-weight:600;padding:6px 12px;border:1px solid #d97706;background:#fff;color:#b45309;border-radius:6px;cursor:pointer;margin-left:auto}
+#pn .meta{font-size:12px;color:var(--mute);background:var(--soft);border-radius:6px;padding:6px 8px;margin-bottom:10px}
+#pn textarea{display:block;width:100%;font:inherit;font-size:14px;padding:6px 9px;border:1px solid #bccad0;border-radius:6px;margin-top:3px;min-height:52px;resize:vertical}
+#pn select{display:block;width:100%;font:inherit;font-size:15px;padding:7px 9px;border:1px solid #bccad0;border-radius:6px;margin-top:3px}
+#pn .hl{margin:12px 0 0}
+.lg td{vertical-align:top}.lg .tt{white-space:nowrap;color:var(--mute)}.lg .kk{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;background:#e2e8f0;color:#334155;white-space:nowrap}
+.lg .k-model{background:#fef3c7;color:#92400e}.lg .k-asset{background:#ede9fe;color:#5b21b6}.lg .k-move{background:#dbeafe;color:#1e40af}.lg .k-add{background:#dcfce7;color:#166534}.lg .k-del{background:#fee2e2;color:#991b1b}.lg .k-own{background:#fce7f3;color:#9d174d}.lg .k-zone{background:#cffafe;color:#155e75}
+.dlg-bg{position:fixed;inset:0;background:rgba(15,23,32,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{background:#fff;border-radius:10px;width:min(420px,100%);padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3)}.dlg p{margin:0 0 12px;white-space:pre-line;font-size:15px}
+.dlg label{display:block}.dlg input{display:block;margin-top:3px;width:100%;font:inherit;font-size:15px;padding:7px 9px;border:1px solid #bccad0;border-radius:6px;margin-bottom:12px}.dlg .act{justify-content:flex-end;margin-top:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2a37;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:210;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none}
+#pn select{font-size:14px}#pn > .note{margin-bottom:10px}.mcv{border:1px solid #c9d5db;background:#f3f7f9;border-radius:8px;padding:8px 10px;margin:4px 0 6px}#f_mcv{font-size:18px;font-weight:700;color:var(--navy);margin-top:2px;word-break:break-word}
+body.ed .c,body.ed .fx{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.c.dsrc,.fx.dsrc{opacity:.3}.c.lift{transform:scale(1.08);box-shadow:0 0 0 3px #7c3aed,0 10px 22px rgba(16,42,67,.3)}
+.dghost{position:fixed;z-index:300;pointer-events:none;transform:translate(-50%,-60%) scale(1.15);box-shadow:0 14px 30px rgba(0,0,0,.35);opacity:.92;border-radius:8px}
+.tov{outline:3px dashed #7c3aed!important;outline-offset:1px;background:#ede9fe!important}
+.zbox{border:1px solid #c9d5db;background:#f8fafc;border-radius:8px;padding:8px 10px 0;margin:-2px 0 10px}.zbox .zt{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-bottom:6px}.zbox .zt i{width:11px;height:11px;border-radius:3px;background:#cbd5e1;display:inline-block}.zbox .zt{flex-wrap:wrap}.zbox .zt span{white-space:nowrap}.zbox .zt .note{font-weight:400;flex-basis:100%;margin-left:17px;font-size:11.5px;white-space:normal}.zbox.off input{background:#f1f5f9}
+.fx.inha{min-height:24px;height:24px;border-radius:4px}.fx.inha.k-pillar{background:radial-gradient(ellipse 30% 70% at 50% 50%,#4b5660 0 70%,#a3aeb7 74%)}
+
+
+.zrow{display:flex;align-items:center;gap:10px}.zt1{font-size:15px;white-space:nowrap}.zchips{display:flex;gap:6px;overflow-x:auto;flex:1;padding:2px}
+.zchip{flex:none;display:flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;padding:6px 12px;border-radius:20px;border:2px solid var(--zc,#cbd5e1);background:#fff;color:var(--ink);cursor:pointer}
+.zchip i{width:12px;height:12px;border-radius:50%;background:var(--zc)}.zchip em{font-style:normal;font-size:12px;background:#f1f5f9;border-radius:10px;padding:0 7px;color:var(--mute)}
+.zchip.on{background:var(--zc);color:#fff}.zchip.on i{background:#fff}.zchip.on em{background:rgba(255,255,255,.25);color:#fff}
+.zchip.add{border-style:dashed;border-color:#94a3b8;color:#334155}.zchip.er{--zc:#64748b}
+.zhint{font-size:13px;color:var(--mute);margin:8px 2px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}.zprog{margin-left:auto;font-weight:600;color:#334155}
+.zedit{display:grid;grid-template-columns:1.2fr 54px 1fr 1fr;gap:8px;margin-top:8px;align-items:end}.zedit label{font-size:12px;color:var(--mute)}
+.zedit input{display:block;width:100%;font:inherit;font-size:14px;padding:6px 8px;border:1px solid #bccad0;border-radius:6px;margin-top:2px}.zedit input[type=color]{height:34px;padding:2px}
+.zmore{grid-column:1/-1;font-size:13px}.zmore summary{cursor:pointer;color:var(--mute)}.zm2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}.zm2 input{width:80px;font:inherit;padding:4px 6px;border:1px solid #bccad0;border-radius:5px}
+body.zm #g .c{cursor:cell;touch-action:none;-webkit-user-select:none;user-select:none}body.zm #g .c .bd{background:var(--zt,#fff)}.c.zpt{transform:scale(1.06)}
+#zleg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#zleg .zlh{width:100%;font-weight:700;font-size:14px}#zleg .zlh .note{font-weight:400;margin-left:6px}
+.zl{display:flex;align-items:center;gap:8px;font:inherit;font-size:13px;padding:7px 12px;border:1px solid #d3dde2;border-left:5px solid var(--zc);border-radius:8px;background:#fff;cursor:pointer;text-align:left}
+.zl i{display:none}.zl b{font-size:14px}.zl span{color:var(--mute)}.zl em{font-style:normal;font-size:12px;background:#f1f5f9;border-radius:10px;padding:1px 8px}.zl.on{background:#f8fafc;box-shadow:0 0 0 2px var(--zc)}
+@media(max-width:820px){.zedit{grid-template-columns:1fr 54px}}
+#acb{position:fixed;z-index:400;background:#fff;border:1px solid #c9d5db;border-radius:8px;box-shadow:0 10px 26px rgba(16,42,67,.2);max-height:300px;overflow:auto;padding:4px}
+#acb button{display:flex;gap:6px;align-items:baseline;width:100%;text-align:left;font:inherit;font-size:14px;padding:8px 10px;border:0;background:none;border-radius:6px;cursor:pointer;color:var(--ink)}
+#acb button b{font-family:ui-monospace,Menlo,monospace;color:var(--navy)}#acb button span{margin-left:auto;font-size:11.5px;color:var(--mute);white-space:nowrap}#acb button.on,#acb button:hover{background:#eef4fa}#acb .acn{padding:8px 10px;font-size:13px;color:var(--mute)}
+#zp table input[type=text]{min-width:120px}#zp{overflow-x:auto}
+#zp td.o2 input{display:block}#zp td.o2 input+input{margin-top:4px}
+.wrap{touch-action:pan-x pan-y}
+.zoomc{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;background:#fff;border:1px solid #c9d5db;border-radius:10px;box-shadow:0 6px 18px rgba(16,42,67,.18);overflow:hidden}
+.zoomc button{font:inherit;font-size:15px;font-weight:700;min-width:44px;height:42px;padding:0 10px;border:0;border-right:1px solid #e2e8ec;background:#fff;color:var(--ink);cursor:pointer}.zoomc button:last-child{border-right:0;font-size:13px}
+.zoomc button:active{background:#eef4fa}#zmVal{min-width:62px;font-size:13px}
+</style></head><body>
+<header><h1>EQ AA · แผนผังเครื่อง</h1><span>โรงงานสระบุรี · ค้นหาเครื่องจากเลข Asset</span><div class="who"><span class="chip" id="role">กำลังตรวจสิทธิ์…</span></div><button class="edb" id="edBtn">✏️ โหมดแก้ไข</button></header>
+<main>
+<div class="card find">
+ <label for="q"><b>ค้นหาเครื่องจากเลข Asset</b> <span class="note">พิมพ์เลข Asset ที่เด้งในระบบเรียกช่าง หรือพิมพ์แค่ตัวเลขท้าย เช่น 2500010</span></label>
+ <div class="frow"><input id="q" placeholder="เลข Asset หรือ AA เช่น EQPTZ2500010, AA-05" autocomplete="off" spellcheck="false" autofocus><button id="go">ค้นหา</button><button id="clr" class="ghost">ล้าง</button></div>
+ <div id="res"></div>
+</div>
+<div class="card">
+ <div class="top"><div><h2>แผนผังเครื่อง</h2><div class="note">คลิกเครื่องเพื่อดูตำแหน่ง</div></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><select id="mdl"><option value="">ทุกรุ่น</option></select><select id="side"><option value="">ทุกฝั่ง</option><option value="FA">FA</option><option value="LD">LD lens</option></select><label class="chk"><input type="checkbox" id="shz" checked>แสดงสีโซน</label></div></div>
+ <div class="sync" id="sync"></div><div id="mig"></div>
+ 
+<div class="tb" id="tb" hidden><button class="b" id="un" title="Ctrl+Z">↶ เลิกทำ</button><span class="sep"></span><button class="b p" id="tmBtn">📋 ตารางข้อมูล</button><button class="b p" id="zBtn">🗂 โซน / หัวหน้ากะ</button><button class="b" id="lgBtn">🕘 ประวัติการแก้ไข</button><span class="sep"></span><button class="b" id="exJ">⬇ JSON</button><button class="b" id="exC">⬇ CSV</button><label class="b" style="margin:0">⬆ นำเข้า<input id="imp" type="file" accept=".json,.csv" hidden></label><button class="b p" id="saveH">💾 บันทึกเป็นไฟล์ HTML</button><button class="b dg" id="rst">↺ คืนค่าเดิม</button><span class="note" id="sv" style="margin-left:auto"></span><span class="note" id="empl"></span><button class="b" id="lout">ออกจากระบบ</button></div>
+<div id="bn" hidden>🛠 <b>โหมดแก้ไข</b> · กดค้างที่เครื่องแล้วลากไปวางที่ช่องอื่น (บนคอมใช้เมาส์ลากได้เลย) (วางทับเครื่องอื่น = สลับ) · คลิกเครื่องเพื่อแก้ข้อมูล · คลิกช่องว่าง (เส้นประ) เพื่อเพิ่มเครื่อง / ทางเดิน / เสา / โต๊ะ / ประตู / ป้ายข้อความ · คลิกวัตถุเพื่อแก้ไขหรือลากย้าย · คลิกเลขแถวด้านซ้ายเพื่อแทรก/ลบแถว/ตั้งกำแพง</div>
+<div id="zp" hidden></div>
+<div class="wrap" id="wrp"><div class="grid" id="g"></div></div>
+<div class="zoomc" id="zoomc"><button id="zmOut" title="ซูมออก" aria-label="ซูมออก">−</button><button id="zmVal" title="กลับ 100%">100%</button><button id="zmIn" title="ซูมเข้า" aria-label="ซูมเข้า">+</button><button id="zmFit" title="พอดีจอ">พอดีจอ</button></div>
+ <div id="zleg"></div>
+<div class="leg"><span><i style="background:#f59e0b;border-color:#d97706"></i>เครื่องที่ค้นหา</span><span><i style="background:#9BE58A"></i>ทางเดิน</span><span><i style="background:#7FDDE8"></i>กำแพงกั้น</span><span style="margin-left:auto"><i style="background:#05538D;border-color:#05538D"></i>หัวช่อง FA</span><span><i style="background:#148790;border-color:#148790"></i>หัวช่อง LD lens</span></div>
+</div>
+</main>
+<aside id="pn" hidden><h3 id="pt"></h3><div class="meta" id="f_meta"></div><label>เลข Asset<input id="f_a" autocomplete="off"></label><label>รุ่น (Model)<select id="f_mdl"></select></label><div class="two"><label>Station<select id="f_st"></select></label><label>No.<select id="f_no"></select></label></div><input type="hidden" id="f_mc"><label>โซน<select id="f_zone"></select></label><div class="zbox" id="f_zb"><div class="zt"><i id="f_zc"></i><span>คนดูแลโซน</span><span class="note" id="f_zn"></span></div><div class="two"><label>หัวหน้าโซน กะ A<input id="f_la" list="dl_oA" autocomplete="off" placeholder="ชื่อ"></label><label>หัวหน้าโซน กะ B<input id="f_lb" list="dl_oB" autocomplete="off" placeholder="ชื่อ"></label></div></div><div class="two" hidden><label>ผู้รับผิดชอบ กะ A<select id="f_o1"></select></label><label>ผู้รับผิดชอบ กะ B<select id="f_o2"></select></label></div><datalist id="dl_o"></datalist><datalist id="dl_oA"></datalist><datalist id="dl_oB"></datalist><label class="ckl"><input type="checkbox" id="f_noaa">ไม่ใส่เลข AA ให้เครื่องนี้</label><div class="two"><label>แถว<input id="f_r" type="number" min="1"></label><label>คอลัมน์<input id="f_c" type="number" min="1" max="30"></label></div><div class="note">คอลัมน์ 1–14 = ฝั่งซ้าย · 17–30 = ฝั่งขวา · ใส่ตำแหน่งที่มีเครื่องอยู่ = สลับกัน</div><label>หมายเหตุการเปลี่ยน <span>(ไม่บังคับ เช่น เปลี่ยนโมเดลตามแผนผลิต)</span><textarea id="f_note"></textarea></label><div class="mcv"><div class="note">ชื่อเครื่อง (สร้างจากรุ่น + No.)</div><div id="f_mcv">–</div></div><div class="act"><button class="b p" id="psave">บันทึก</button><button class="b" id="pcl">ปิด</button><button class="b dg" id="pdel">ลบเครื่อง</button></div><div class="hl" id="f_hist"></div><datalist id="dl_m"></datalist><datalist id="dl_s"></datalist></aside>
+<aside id="pf" hidden><h3>แก้ไขวัตถุ</h3><label>ชนิด<select id="g_k"><option value="aisle">ทางเดิน</option><option value="pillar">เสา</option><option value="table">โต๊ะ</option><option value="door">ประตู</option><option value="note">ป้ายข้อความ</option></select></label><label>ข้อความบนวัตถุ<input id="g_t" autocomplete="off"></label><div class="two"><label>แถว<input id="g_r" type="number" min="1"></label><label>คอลัมน์<input id="g_c" type="number" min="1" max="30"></label></div><label>ความกว้าง (จำนวนช่อง)<input id="g_w" type="number" min="1" max="14"></label><div class="note">กว้างได้เฉพาะภายในฝั่งเดียวกัน และต้องไม่ทับเครื่องหรือวัตถุอื่น</div><div class="act"><button class="b p" id="fsave">บันทึก</button><button class="b" id="fcl">ปิด</button><button class="b dg" id="fdel">ลบ</button></div></aside>
+<div id="rm" hidden></div>
+<div class="dm-bg" id="dmb"><div class="dm" id="dmd"></div></div>
+<div class="ov" id="lgm" hidden><div class="mb"><div class="mh"><h3>ประวัติการแก้ไข <span class="note" id="lgc"></span></h3><input id="lgq" placeholder="ค้นหา Asset / รุ่น / ชื่อผู้แก้"><button class="b" id="lgx">ปิด</button></div><div class="ts"><table class="lg"><thead><tr><th>เวลา</th><th>ผู้แก้ไข</th><th>รายการ</th><th>รายละเอียด</th></tr></thead><tbody id="lgb"></tbody></table></div><div class="note" style="margin-top:8px" id="lgn"></div></div></div>
+<div class="ov" id="tm" hidden><div class="mb"><div class="mh"><h3>ตารางข้อมูลเครื่อง <span class="note" id="tcount"></span></h3><input id="tq" placeholder="ค้นหา Asset / รุ่น / Station"><button class="b p" id="tadd">+ เพิ่มเครื่อง</button><button class="b" id="tmx">ปิด</button></div><div class="ts"><table><thead><tr><th>แถว</th><th>คอลัมน์</th><th>Asset</th><th>รุ่น</th><th>Station</th><th>ชื่อเครื่อง</th><th>No.</th><th></th></tr></thead><tbody id="tb2"></tbody></table></div><div class="note" style="margin-top:8px">แก้ช่องไหนก็ได้ ระบบบันทึกทันทีเมื่อออกจากช่อง</div></div></div>
+
+<script id="seed" type="application/json">{"ver": 11, "D": [{"r": 2, "c": 17, "a": "EFAZZ0000302", "mdl": "800G CDGR4+", "st": "TX AA", "mc": "800G CDGR4+ #04", "no": "04", "id": "m001"}, {"r": 2, "c": 18, "a": "EFAZZ0000555", "mdl": "800G CDGR4+", "st": "TX AA", "mc": "800G CDGR4+ #06", "no": "06", "id": "m002"}, {"r": 2, "c": 19, "a": "EFAZZ0000301", "mdl": "800G CDGR4+", "st": "TX AA", "mc": "800G CDGR4+ #05", "no": "05", "id": "m003"}, {"r": 2, "c": 20, "a": "EFAZZ0000807", "mdl": "800G CDGR4+", "st": "TX AA", "mc": "800G CDGR4+ #07", "no": "07", "id": "m004"}, {"r": 2, "c": 21, "a": "EFAZZ0000588", "mdl": "800G CDGR4+", "st": "TX AA", "mc": "800G CDGR4+ #08", "no": "08", "id": "m005"}, {"r": 2, "c": 22, "a": "EFAZZ0000554", "mdl": "SR8 GEN2", "st": "MM AA", "mc": "SR8 GEN2", "no": "", "id": "m006"}, {"r": 2, "c": 23, "a": "EFAZZ0000809", "mdl": "800G CDGR4+", "st": "TX AA", "mc": "800G CDGR4+ #09", "no": "09", "id": "m007"}, {"r": 2, "c": 24, "a": "EFAZZ0001790", "mdl": "800G CDGR4+", "st": "TX AA", "mc": "800G CDGR4+ #20", "no": "20", "id": "m008"}, {"r": 2, "c": 25, "a": "EFAZZ0000820", "mdl": "400G CGR4+", "st": "TX AA", "mc": "400G CGR4+ #05", "no": "05", "id": "m009"}, {"r": 2, "c": 26, "a": "EFAZZ0000851", "mdl": "400G CGR4+", "st": "TX AA", "mc": "400G CGR4+ #06", "no": "06", "id": "m010"}, {"r": 2, "c": 27, "a": "EZDYH0000057", "mdl": "400G CGR4+", "st": "TX AA", "mc": "400G CGR4+ #08", "no": "08", "id": "m011"}, {"r": 2, "c": 28, "a": "EZDYH0000066", "mdl": "400G CGR4+", "st": "TX AA", "mc": "400G CGR4+ #09", "no": "09", "id": "m012"}, {"r": 3, "c": 19, "a": "EFAZZ0001689", "mdl": "SR8 GEN2", "st": "MM AA", "mc": "SR8 GEN2", "no": "", "id": "m013"}, {"r": 3, "c": 20, "a": "EFAZZ0001773", "mdl": "800G CDGR4+", "st": "TX AA", "mc": "800G CDGR4+ #19", "no": "19", "id": "m014"}, {"r": 3, "c": 21, "a": "EFAZZ0001788", "mdl": "800G CDGR4+", "st": "TX AA", "mc": "800G CDGR4+ #18", "no": "18", "id": "m015"}, {"r": 3, "c": 22, "a": "EFAZZ0001772", "mdl": "800G 2XFR4 GEN1", "st": "TX AA [ NPI ]", "mc": "800G 2XFR4 GEN1 #02", "no": "02", "id": "m016"}, {"r": 3, "c": 23, "a": "EFAZZ0001753", "mdl": "800G 2xFR4 GEN1 [NPI]", "st": "TX AA", "mc": "800G 2xFR4 GEN1 [NPI] #04", "no": "04", "id": "m017"}, {"r": 3, "c": 24, "a": "EFAZZ0001764", "mdl": "800G CDGR4+", "st": "TX AA", "mc": "800G CDGR4+ #02", "no": "02", "id": "m018"}, {"r": 3, "c": 25, "a": "EFAZZ0001758", "mdl": "800G CDGR4+", "st": "TX AA", "mc": "800G CDGR4+ #03", "no": "03", "id": "m019"}, {"r": 3, "c": 26, "a": "EFAZZ0001712", "mdl": "800G CDGR4+", "st": "TX AA", "mc": "800G CDGR4+ #15", "no": "15", "id": "m020"}, {"r": 3, "c": 27, "a": "EFAZZ0001690", "mdl": "800G CDGR4+", "st": "TX AA", "mc": "800G CDGR4+ #14", "no": "14", "id": "m021"}, {"r": 3, "c": 28, "a": "EFAZZ0001680", "mdl": "DR1", "st": "TX AA", "mc": "DR1", "no": "", "id": "m022"}, {"r": 3, "c": 29, "a": "EFAZZ0001762", "mdl": "800G CDGR4+", "st": "TX AA", "mc": "800G CDGR4+ #10", "no": "10", "id": "m023"}, {"r": 5, "c": 19, "a": "EZDYH2400056", "mdl": "400G FR4 OUT", "st": "OUT LEN", "mc": "400G FR4 OUT #02", "no": "02", "id": "m024"}, {"r": 5, "c": 20, "a": "EZDYH2400214", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #01", "no": "01", "id": "m025"}, {"r": 5, "c": 21, "a": "EFAZZ0001038", "mdl": "400G PSM4", "st": "TX AA", "mc": "400G PSM4 #16", "no": "16", "id": "m026"}, {"r": 5, "c": 22, "a": "EFAZZ0000815", "mdl": "400G PSM4", "st": "TX AA", "mc": "400G PSM4 #17", "no": "17", "id": "m027"}, {"r": 5, "c": 23, "a": "EFAZZ0001032", "mdl": "400G FR4", "st": "TX AA", "mc": "400G FR4 #02", "no": "02", "id": "m028"}, {"r": 5, "c": 24, "a": "EFAZZ0000816", "mdl": "400G FR4 IN", "st": "TX AA", "mc": "400G FR4 IN #01", "no": "01", "id": "m029"}, {"r": 5, "c": 25, "a": "EFAZZ0001763", "mdl": "800G CDGR4+", "st": "TX AA", "mc": "800G CDGR4+ #16", "no": "16", "id": "m030"}, {"r": 5, "c": 26, "a": "EFAZZ0001761", "mdl": "800G CDGR4+", "st": "TX AA", "mc": "800G CDGR4+ #17", "no": "17", "id": "m031"}, {"r": 5, "c": 27, "a": "EYHJE2400046", "mdl": "400G PSM4", "st": "TX AA", "mc": "400G PSM4 #07", "no": "07", "id": "m032"}, {"r": 5, "c": 28, "a": "EFAZZ0001615", "mdl": "400G PSM4", "st": "TX AA", "mc": "400G PSM4 #01", "no": "01", "id": "m033"}, {"r": 6, "c": 1, "a": "EQPTZ2500007", "mdl": "400G PSM4", "st": "TRX FA", "mc": "400G PSM4 #19", "no": "19", "noaa": true, "id": "m034"}, {"r": 6, "c": 2, "a": "EZDYH0000128", "mdl": "400G PSM4", "st": "TRX FA", "mc": "400G PSM4 #18", "no": "18", "noaa": true, "id": "m035"}, {"r": 6, "c": 3, "a": "EFAZZ0001703", "mdl": "400G Q112 DR4", "st": "TRX FA [ NPI ]", "mc": "400G Q112 DR4 #00", "no": "00", "noaa": true, "id": "m036"}, {"r": 6, "c": 4, "a": "EFAZZ0001035", "mdl": "400G PSM4", "st": "TX AA", "mc": "400G PSM4 #13", "no": "13", "noaa": true, "id": "m037"}, {"r": 6, "c": 17, "a": "EFAZZ0001646", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #35", "no": "35", "id": "m038"}, {"r": 6, "c": 18, "a": "EFAZZ0001565", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #36", "no": "36", "id": "m039"}, {"r": 6, "c": 19, "a": "EFAZZ0001600", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #37", "no": "37", "id": "m040"}, {"r": 6, "c": 20, "a": "EFAZZ0001602", "mdl": "400G DR4 GEN1", "st": "TX AA", "mc": "400G DR4 GEN1 #01", "no": "01", "id": "m041"}, {"r": 6, "c": 21, "a": "EFAZZ0001601", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #01", "no": "01", "id": "m042"}, {"r": 6, "c": 22, "a": "EYHJE2400029", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #02", "no": "02", "id": "m043"}, {"r": 6, "c": 23, "a": "EFAZZ0001735", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #03", "no": "03", "id": "m044"}, {"r": 6, "c": 24, "a": "EYHJE2400027", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #04", "no": "04", "id": "m045"}, {"r": 6, "c": 25, "a": "EYHJE0000112", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #05", "no": "05", "id": "m046"}, {"r": 6, "c": 26, "a": "EYHJE2400025", "mdl": "800G 2XFR4 GEN1", "st": "TX AA [ NPI ]", "mc": "800G 2XFR4 GEN1 #01", "no": "01", "id": "m047"}, {"r": 6, "c": 27, "a": "EFAZZ0001734", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #06", "no": "06", "id": "m048"}, {"r": 6, "c": 28, "a": "EFAZZ0001566", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #07", "no": "07", "id": "m049"}, {"r": 6, "c": 29, "a": "EFAZZ0001625", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #08", "no": "08", "id": "m050"}, {"r": 6, "c": 30, "a": "EYHJE2400028", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #09", "no": "09", "id": "m051"}, {"r": 11, "c": 4, "a": "EFAQA0001820", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #14", "no": "14", "id": "m052"}, {"r": 11, "c": 5, "a": "EZDYH0000122", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #17", "no": "17", "id": "m053"}, {"r": 11, "c": 6, "a": "EQPTZ2501072", "mdl": "800G DR8", "st": "TRX FA", "mc": "800G DR8 #14", "no": "14", "id": "m054"}, {"r": 11, "c": 7, "a": "EQPTZ2501095", "mdl": "800G DR8", "st": "TRX FA", "mc": "800G DR8 #18", "no": "18", "id": "m055"}, {"r": 11, "c": 8, "a": "EQPTZ2501096", "mdl": "800G DR8", "st": "TRX FA", "mc": "800G DR8 #9", "no": "9", "id": "m056"}, {"r": 11, "c": 9, "a": "EFAZZ0000923", "mdl": "800G DR8", "st": "TRX FA", "mc": "800G DR8 #10", "no": "10", "id": "m057"}, {"r": 11, "c": 10, "a": "EQPTZ2501102", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #20", "no": "20", "id": "m058"}, {"r": 11, "c": 11, "a": "EZDYH2400192", "mdl": "800G DR8 AWS", "st": "TX AA", "mc": "800G DR8 AWS #02", "no": "02", "id": "m059"}, {"r": 11, "c": 12, "a": "EQPTZ2501083", "mdl": "800G DR8 AWS", "st": "TX AA", "mc": "800G DR8 AWS #02", "no": "02", "id": "m060"}, {"r": 11, "c": 13, "a": "EQPTZ2501101", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #19", "no": "19", "id": "m061"}, {"r": 11, "c": 18, "a": "EQPTZ2501087", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #11", "no": "11", "id": "m062"}, {"r": 11, "c": 19, "a": "EZDYH2400213", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #18", "no": "18", "id": "m063"}, {"r": 11, "c": 20, "a": "EQPTZ2501091", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #12", "no": "12", "id": "m064"}, {"r": 11, "c": 21, "a": "EQPTZ2501090", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #13", "no": "13", "id": "m065"}, {"r": 11, "c": 22, "a": "EFAZZ0000854", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #30", "no": "30", "id": "m066"}, {"r": 11, "c": 23, "a": "EFAZZ0000852", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #31", "no": "31", "id": "m067"}, {"r": 11, "c": 24, "a": "EFAZZ0000283", "mdl": "400G PSM4", "st": "TX AA", "mc": "400G PSM4 #14", "no": "14", "id": "m068"}, {"r": 11, "c": 25, "a": "EFAZZ0000845", "mdl": "400G PSM4", "st": "TX AA", "mc": "400G PSM4 #13", "no": "13", "id": "m069"}, {"r": 11, "c": 26, "a": "EFAZZ0000859", "mdl": "400G PSM4", "st": "TX AA", "mc": "400G PSM4 #12", "no": "12", "id": "m070"}, {"r": 11, "c": 27, "a": "EFAZZ0000853", "mdl": "400G PSM4", "st": "TX AA", "mc": "400G PSM4 #11", "no": "11", "id": "m071"}, {"r": 12, "c": 3, "a": "EQPTZ2501098", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #15", "no": "15", "id": "m072"}, {"r": 12, "c": 4, "a": "EQPTZ2501103", "mdl": "400G PSM4", "st": "TRX FA", "mc": "400G PSM4 #16", "no": "16", "id": "m073"}, {"r": 12, "c": 5, "a": "EQPTZ2501066", "mdl": "800G DR8", "st": "TRX FA", "mc": "800G DR8 #20", "no": "20", "id": "m074"}, {"r": 12, "c": 6, "a": "EQPTZ2501064", "mdl": "800G DR8", "st": "TRX FA", "mc": "800G DR8 #19", "no": "19", "id": "m075"}, {"r": 12, "c": 7, "a": "EFAZZ0000282", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #18", "no": "18", "id": "m076"}, {"r": 12, "c": 8, "a": "EFAZZ0000924", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #19", "no": "19", "id": "m077"}, {"r": 12, "c": 9, "a": "EFAZZ0001005", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #16", "no": "16", "id": "m078"}, {"r": 12, "c": 10, "a": "EFAZZ0001006", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #15", "no": "15", "id": "m079"}, {"r": 12, "c": 11, "a": "EFAZZ0001007", "mdl": "800G DR8", "st": "TRX FA", "mc": "800G DR8 #24", "no": "24", "id": "m080"}, {"r": 12, "c": 12, "a": "EFAZZ0000972", "mdl": "800G DR8", "st": "TRX FA", "mc": "800G DR8 #23", "no": "23", "id": "m081"}, {"r": 12, "c": 13, "a": "EFAZZ0000973", "mdl": "800G DR8", "st": "TRX FA", "mc": "800G DR8 #22", "no": "22", "id": "m082"}, {"r": 12, "c": 14, "a": "EFAZZ0000975", "mdl": "800G DR8", "st": "TRX FA", "mc": "800G DR8 #21", "no": "21", "id": "m083"}, {"r": 12, "c": 17, "a": "EQPTZ2500008", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #11", "no": "11", "id": "m084"}, {"r": 12, "c": 18, "a": "EQPTZ2501067", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #12", "no": "12", "id": "m085"}, {"r": 12, "c": 19, "a": "EFAZZ0001603", "mdl": "400G PSM4", "st": "TX AA", "mc": "400G PSM4 #03", "no": "03", "id": "m086"}, {"r": 12, "c": 20, "a": "EFAZZ0001041", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #14", "no": "14", "id": "m087"}, {"r": 12, "c": 21, "a": "EFAZZ0001604", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #15", "no": "15", "id": "m088"}, {"r": 12, "c": 22, "a": "EFAZZ0001733", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #16", "no": "16", "id": "m089"}, {"r": 12, "c": 23, "a": "EFAZZ0001599", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #17", "no": "17", "id": "m090"}, {"r": 12, "c": 24, "a": "EZDYH2400055", "mdl": "800G PSM8", "st": "TX AA", "mc": "800G PSM8 #05", "no": "05", "id": "m091"}, {"r": 12, "c": 25, "a": "EQPTZ2501071", "mdl": "800G 2XFR4 OUT", "st": "OUT LEN", "mc": "800G 2XFR4 OUT #06", "no": "06", "id": "m092"}, {"r": 12, "c": 26, "a": "EZDYH2400195", "mdl": "800G 2XFR4 OUT", "st": "OUT LEN", "mc": "800G 2XFR4 OUT #05", "no": "05", "id": "m093"}, {"r": 12, "c": 27, "a": "EFAZZ0000841", "mdl": "100G DR1", "st": "TX AA", "mc": "100G DR1 #01", "no": "01", "id": "m094"}, {"r": 14, "c": 1, "a": "EQPTZ2501081", "mdl": "800G DR8", "st": "TRX FA", "mc": "800G DR8 #01", "no": "01", "id": "m095"}, {"r": 14, "c": 2, "a": "EFAZZ0001768", "mdl": "800G PSM8", "st": "TRX FA", "mc": "800G PSM8 #11", "no": "11", "id": "m096"}, {"r": 14, "c": 3, "a": "EZDYH2400118", "mdl": "800G DR8", "st": "TRX FA", "mc": "800G DR8 #07", "no": "07", "id": "m097"}, {"r": 14, "c": 4, "a": "EZDYH2400132", "mdl": "800G DR8", "st": "TRX FA", "mc": "800G DR8 #06", "no": "06", "id": "m098"}, {"r": 14, "c": 5, "a": "EZDYH2400102", "mdl": "800G DR8", "st": "TRX FA", "mc": "800G DR8 #05", "no": "05", "id": "m099"}, {"r": 14, "c": 6, "a": "EZDYH2400101", "mdl": "800G DR8", "st": "TRX FA", "mc": "800G DR8 #04", "no": "04", "id": "m100"}, {"r": 14, "c": 7, "a": "EQPTZ2501082", "mdl": "400G PSM4", "st": "TRX FA", "mc": "400G PSM4 #25", "no": "25", "id": "m101"}, {"r": 14, "c": 8, "a": "EQPTZ2501069", "mdl": "800G DR8", "st": "TRX FA", "mc": "800G DR8 #02", "no": "02", "id": "m102"}, {"r": 14, "c": 9, "a": "EFAZZ0000922", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #37", "no": "37", "id": "m103"}, {"r": 14, "c": 10, "a": "EFAZZ0001044", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #29", "no": "29", "id": "m104"}, {"r": 14, "c": 11, "a": "EFAZZ0001045", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #28", "no": "28", "id": "m105"}, {"r": 14, "c": 12, "a": "EFAZZ0001043", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #27", "no": "27", "id": "m106"}, {"r": 14, "c": 13, "a": "EFAZZ0001042", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #26", "no": "26", "id": "m107"}, {"r": 14, "c": 14, "a": "EFAZZ0001737", "mdl": "400G PSM4", "st": "TRX FA", "mc": "400G PSM4 #26", "no": "26", "id": "m108"}, {"r": 14, "c": 17, "a": "EQPTZ2501086", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #07", "no": "07", "id": "m109"}, {"r": 14, "c": 18, "a": "EQPTZ2501085", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #08", "no": "08", "id": "m110"}, {"r": 14, "c": 19, "a": "EQPTZ2501084", "mdl": "8x200G DR8 TRO", "st": "TX AA", "mc": "8x200G DR8 TRO", "no": "", "id": "m111"}, {"r": 14, "c": 20, "a": "EQPTZ2501073", "mdl": "800G 2XFR4 OUT LENS", "st": "TX AA", "mc": "800G 2XFR4 OUT LENS #08", "no": "08", "id": "m112"}, {"r": 14, "c": 21, "a": "EYHJE2400018", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #27", "no": "27", "id": "m113"}, {"r": 14, "c": 22, "a": "EFAZZ0001606", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #26", "no": "26", "id": "m114"}, {"r": 14, "c": 23, "a": "EYHJE2400044", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #25", "no": "25", "id": "m115"}, {"r": 14, "c": 24, "a": "EFAZZ0001608", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #24", "no": "24", "id": "m116"}, {"r": 14, "c": 25, "a": "EFAZZ0001605", "mdl": "800G DR8 TX AA", "st": "TX AA", "mc": "800G DR8 TX AA #23", "no": "23", "id": "m117"}, {"r": 15, "c": 1, "a": "EQPTZ2501105", "mdl": "400G PSM4", "st": "TRX FA", "mc": "400G PSM4 #12", "no": "12", "id": "m118"}, {"r": 15, "c": 2, "a": "EZDYH2400126", "mdl": "400G PSM4", "st": "TRX FA", "mc": "400G PSM4 #13", "no": "13", "id": "m119"}, {"r": 15, "c": 3, "a": "EFAZZ0001848", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #52", "no": "52", "id": "m120"}, {"r": 15, "c": 4, "a": "EFAZZ0001855", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #51", "no": "51", "id": "m121"}, {"r": 15, "c": 5, "a": "EFAZZ0001863", "mdl": "400G PSM4", "st": "TRX FA", "mc": "400G PSM4 #20", "no": "20", "id": "m122"}, {"r": 15, "c": 6, "a": "EFAZZ0000974", "mdl": "400G PSM4", "st": "TRX FA", "mc": "400G PSM4 #21", "no": "21", "id": "m123"}, {"r": 15, "c": 7, "a": "EZDYH0000121", "mdl": "400G PSM4", "st": "TRX FA", "mc": "400G PSM4 #08", "no": "08", "id": "m124"}, {"r": 15, "c": 8, "a": "EQPTZ2501100", "mdl": "400G PSM4", "st": "TRX FA", "mc": "400G PSM4 #07", "no": "07", "id": "m125"}, {"r": 15, "c": 9, "a": "EFAZZ0001847", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #53", "no": "53", "id": "m126"}, {"r": 15, "c": 10, "a": "EFAZZ0001846", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #54", "no": "54", "id": "m127"}, {"r": 15, "c": 11, "a": "EFAZZ0000842", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #55", "no": "55", "id": "m128"}, {"r": 15, "c": 12, "a": "EFAZZ0001845", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #56", "no": "56", "id": "m129"}, {"r": 15, "c": 13, "a": "EQPTZ2501084", "mdl": "8x200G DR8 TRO", "st": "TX AA", "mc": "8x200G DR8 TRO", "no": "", "id": "m130"}, {"r": 15, "c": 14, "a": "EQPTZ2400147", "mdl": "800G DR8", "st": "TRX FA", "mc": "800G DR8 #01", "no": "01", "id": "m131"}, {"r": 15, "c": 17, "a": "EQPTZ2501093", "mdl": "800G 2XFR4", "st": "TX AA", "mc": "800G 2XFR4 #09", "no": "09", "id": "m132"}, {"r": 15, "c": 18, "a": "EQPTZ2501079", "mdl": "800G 2XFR4", "st": "TX AA", "mc": "800G 2XFR4 #12", "no": "12", "id": "m133"}, {"r": 15, "c": 19, "a": "EQPTZ2501077", "mdl": "800G 2XFR4", "st": "TX AA", "mc": "800G 2XFR4 #11", "no": "11", "id": "m134"}, {"r": 15, "c": 20, "a": "EQPTZ2501068", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #05", "no": "05", "id": "m135"}, {"r": 15, "c": 21, "a": "EQPTZ2501080", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #04", "no": "04", "id": "m136"}, {"r": 15, "c": 22, "a": "EQPTZ2501076", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #03", "no": "03", "id": "m137"}, {"r": 15, "c": 23, "a": "EQPTZ2501075", "mdl": "800G DR8", "st": "TX AA", "mc": "800G DR8 #02", "no": "02", "id": "m138"}, {"r": 15, "c": 24, "a": "EQPTZ2501088", "mdl": "800G 2XFR4", "st": "TX AA", "mc": "800G 2XFR4 #16", "no": "16", "id": "m139"}, {"r": 15, "c": 25, "a": "EQPTZ2500009", "mdl": "400G DR4", "st": "TX AA", "mc": "400G DR4 #19", "no": "19", "id": "m140"}, {"r": 17, "c": 1, "a": "EZDYH2400080", "mdl": "800G 2XFR4", "st": "TRX FA", "mc": "800G 2XFR4 #06", "no": "06", "id": "m141"}, {"r": 17, "c": 2, "a": "EQPTZ2501104", "mdl": "800G 2XFR4", "st": "TRX FA", "mc": "800G 2XFR4 #09", "no": "09", "id": "m142"}, {"r": 17, "c": 3, "a": "EZDYH2400096", "mdl": "800G 2XFR4", "st": "TRX FA", "mc": "800G 2XFR4 #08", "no": "08", "id": "m143"}, {"r": 17, "c": 4, "a": "EZDYH2400054", "mdl": "800G 2XFR4", "st": "TRX FA", "mc": "800G 2XFR4 #07", "no": "07", "id": "m144"}, {"r": 17, "c": 5, "a": "EFAZZ0001856", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #49", "no": "49", "id": "m145"}, {"r": 17, "c": 6, "a": "EFAZZ0001849", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #48", "no": "48", "id": "m146"}, {"r": 17, "c": 7, "a": "EFAZZ2400191", "mdl": "800G DR8 AWS", "st": "TRX FA", "mc": "800G DR8 AWS #01", "no": "01", "id": "m147"}, {"r": 17, "c": 8, "a": "EZDYH2400098", "mdl": "400G PSM4", "st": "TRX FA", "mc": "400G PSM4 #14", "no": "14", "id": "m148"}, {"r": 17, "c": 9, "a": "EZDYH2400053", "mdl": "400G FR4 FA", "st": "TRX FA", "mc": "400G FR4 FA #01", "no": "01", "id": "m149"}, {"r": 17, "c": 10, "a": "EZDYH2400090", "mdl": "800G 2XFR4", "st": "TRX FA", "mc": "800G 2XFR4 #05", "no": "05", "id": "m150"}, {"r": 17, "c": 11, "a": "EZDYH2400085", "mdl": "800G 2XFR4", "st": "TRX FA", "mc": "800G 2XFR4 #04", "no": "04", "id": "m151"}, {"r": 17, "c": 12, "a": "EZDYH2400071", "mdl": "800G 2XFR4", "st": "TRX FA", "mc": "800G 2XFR4 #03", "no": "03", "id": "m152"}, {"r": 17, "c": 13, "a": "EFAZZ0001769", "mdl": "800G 2XFR4", "st": "TRX FA", "mc": "800G 2XFR4 #02", "no": "02", "id": "m153"}, {"r": 17, "c": 14, "a": "EQPTZ2400148", "mdl": "800G 2XFR4", "st": "TRX FA", "mc": "800G 2XFR4 #01", "no": "01", "id": "m154"}, {"r": 17, "c": 17, "a": "EQPTZ2400232", "mdl": "800G 2XFR4 OUT", "st": "OUT LEN", "mc": "800G 2XFR4 OUT #04", "no": "04", "id": "m155"}, {"r": 17, "c": 18, "a": "EZDYH2400194", "mdl": "800G 2XFR4 OUT", "st": "OUT LEN", "mc": "800G 2XFR4 OUT #03", "no": "03", "id": "m156"}, {"r": 17, "c": 19, "a": "EZDYH2400196", "mdl": "800G 2XFR4 OUT", "st": "OUT LEN", "mc": "800G 2XFR4 OUT #01", "no": "01", "id": "m157"}, {"r": 17, "c": 20, "a": "EQPTZ2500003", "mdl": "800G 2XFR4 OUT", "st": "OUT LEN", "mc": "800G 2XFR4 OUT #02", "no": "02", "id": "m158"}, {"r": 17, "c": 21, "a": "EZDYH2400051", "mdl": "800G 2XFR4", "st": "TX AA", "mc": "800G 2XFR4 #04", "no": "04", "id": "m159"}, {"r": 17, "c": 22, "a": "EFAZZ2400673", "mdl": "800G 2XFR4", "st": "TX AA", "mc": "800G 2XFR4 #01", "no": "01", "id": "m160"}, {"r": 17, "c": 23, "a": "EQPTZ2500004", "mdl": "800G 2XFR4", "st": "TX AA", "mc": "800G 2XFR4 #02", "no": "02", "id": "m161"}, {"r": 17, "c": 24, "a": "EQPTZ2500005", "mdl": "800G 2XFR4", "st": "TX AA", "mc": "800G 2XFR4 #03", "no": "03", "id": "m162"}, {"r": 17, "c": 25, "a": "EZDYH2400191", "mdl": "800G 2XFR4", "st": "TX AA", "mc": "800G 2XFR4 #07", "no": "07", "id": "m163"}, {"r": 17, "c": 26, "a": "EQPTZ2501089", "mdl": "800G 2XFR4", "st": "TX AA", "mc": "800G 2XFR4 #08", "no": "08", "id": "m164"}, {"r": 17, "c": 27, "a": "EQPTZ2400292", "mdl": "800G 2XFR4", "st": "TX AA", "mc": "800G 2XFR4 #05", "no": "05", "id": "m165"}, {"r": 17, "c": 28, "a": "EZDYH2400088", "mdl": "800G 2XFR4", "st": "TX AA", "mc": "800G 2XFR4 #06", "no": "06", "id": "m166"}, {"r": 18, "c": 1, "a": "EZDYH2400089", "mdl": "400G PSM4", "st": "TRX FA", "mc": "400G PSM4 #17", "no": "17", "id": "m167"}, {"r": 18, "c": 2, "a": "EFAZZ0001624", "mdl": "800G 2XFR4", "st": "TX AA", "mc": "800G 2XFR4 #13", "no": "13", "id": "m168"}, {"r": 18, "c": 3, "a": "EFAZZ0000868", "mdl": "400G PSM4", "st": "TX AA", "mc": "400G PSM4 #10", "no": "10", "id": "m169"}, {"r": 18, "c": 4, "a": "EFAZZ0001862", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #01", "no": "01", "id": "m170"}, {"r": 18, "c": 5, "a": "ELLEN0000011", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #02", "no": "02", "id": "m171"}, {"r": 18, "c": 6, "a": "EQPTZ2500010", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #03", "no": "03", "id": "m172"}, {"r": 18, "c": 7, "a": "EQPTZ2501070", "mdl": "800G 2XFR4 OUT", "st": "OUT LEN", "mc": "800G 2XFR4 OUT #07", "no": "07", "id": "m173"}, {"r": 18, "c": 8, "a": "EZDYH2400131", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #04", "no": "04", "id": "m174"}, {"r": 18, "c": 9, "a": "EZDYH2400129", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #05", "no": "05", "id": "m175"}, {"r": 18, "c": 10, "a": "EZDYH2400116", "mdl": "400G DR4", "st": "TRX FA", "mc": "400G DR4 #07", "no": "07", "id": "m176"}], "WALL": [8, 9], "LABR": 14, "WTXT": "กำแพงกั้น", "FX": [{"id": "ft1", "k": "table", "r": 5, "c": 17, "w": 2, "t": "โต๊ะ"}, {"id": "ft3", "k": "table", "r": 11, "c": 14, "w": 1, "t": "โต๊ะ"}, {"id": "ft4", "k": "table", "r": 11, "c": 17, "w": 1, "t": "โต๊ะ"}, {"id": "ft5", "k": "table", "r": 18, "c": 11, "w": 4, "t": "โต๊ะ"}, {"id": "ft6", "k": "table", "r": 6, "c": 5, "w": 10, "t": "โต๊ะ"}, {"id": "fp1", "k": "pillar", "r": 16, "c": 2, "w": 2, "t": ""}, {"id": "fp2", "k": "pillar", "r": 16, "c": 10, "w": 2, "t": ""}, {"id": "fp3", "k": "pillar", "r": 16, "c": 18, "w": 2, "t": ""}, {"id": "fp4", "k": "pillar", "r": 16, "c": 25, "w": 2, "t": ""}, {"id": "ft7", "k": "table", "r": 3, "c": 17, "w": 2, "t": "โต๊ะ"}], "HA": {"10": "B", "16": "B", "13": "B", "1": "R", "4": "R", "7": "R"}, "Z": {"zones": [], "m": {}}}</script>
+<script>
+const PIN='<svg class="pin" viewBox="0 0 24 24"><path fill="#dc2626" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>';const SEED=JSON.parse(document.getElementById('seed').textContent);let LABR=SEED.LABR,WTXT=SEED.WTXT;let D=JSON.parse(JSON.stringify(SEED.D)),WALL=new Set(SEED.WALL);let FOUND=null;
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const side=x=>/FA/.test(x.st)?'FA':/TX|LD|LEN/.test(x.st)?'LD':'';
+const nz=t=>String(t||'').toUpperCase().replace(/[\s\-_]/g,''),colL=c=>c>26?'A'+String.fromCharCode(64+c-26):String.fromCharCode(64+c);
+
+function where(x){const left=x.c<=14,dist=left?15-x.c:x.c-16,zone=x.r<WM()?'เหนือกำแพง':'ใต้กำแพง';
+  const rz=[...new Set(D.filter(y=>(y.r<WM())===(x.r<WM())).map(y=>y.r))].sort((a,b)=>x.r<WM()?b-a:a-b),rn=rz.indexOf(x.r)+1;
+  return `<b>ฝั่ง${left?'ซ้าย':'ขวา'}ของทางเดิน</b> · <b>${zone}</b> แถวที่ ${rn} นับจากกำแพง · <b>ช่องที่ ${dist}</b> นับจากทางเดิน <span class="note">(ช่อง ${colL(x.c)}${x.r} ในชีต)</span>`}
+function locate(a,scroll=true){const x=D.find(y=>y.a===a);FOUND=a;render();const sd=side(x);
+  $('#res').innerHTML=`<div class="hit"><div><div class="big">${x.aa?x.aa+' · ':''}${esc(x.mc||x.a)}</div><div class="note">${x.a} · ${esc(x.st||'')}${sd?' · '+(sd==='LD'?'LD lens':'FA'):''}</div></div><div class="where">${where(x)}</div><button class="dbtn" id="dbt">ดูรายละเอียด</button></div>`;$('#dbt').onclick=()=>showDetail(x.a);
+  const el=document.querySelector(`.c[data-a="${a}"]`);if(el&&scroll)el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});
+  try{history.replaceState(null,'','#'+a)}catch(e){}}
+function find(){const q=nz($('#q').value);if(!q){FOUND=null;$('#res').innerHTML='';render();return}
+  const ex=D.find(x=>nz(x.a)===q||(x.aa&&nz(x.aa)===q)||(/^AA\d+$/.test(q)&&x.aa&&nz(x.aa)==='AA'+q.slice(2).padStart(2,'0')));if(ex)return locate(ex.a);
+  const hits=D.filter(x=>nz(x.a).includes(q)||nz(x.mc).includes(q));if(hits.length===1)return locate(hits[0].a);
+  FOUND=null;render();
+  $('#res').innerHTML=hits.length?`<div class="note">พบ ${hits.length} เครื่องที่ตรงกับ "${esc($('#q').value)}" เลือกเครื่องที่ต้องการ</div><div class="chips">${hits.slice(0,30).map(x=>`<button data-a="${x.a}">${x.a} · ${esc(x.mc||'')}</button>`).join('')}</div>`
+   :`<div class="miss">ไม่พบเลข Asset "${esc($('#q').value)}" ในแผนผัง ตรวจเลขอีกครั้ง หรือเครื่องนี้อาจยังไม่อยู่ในแผนผัง (เช่น เครื่องโรงงานอยุธยา)</div>`;
+  $('#res').querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{$('#q').value=b.dataset.a;locate(b.dataset.a)})}
+
+
+function say(m){const t=$('#toast')||Object.assign(document.body.appendChild(document.createElement('div')),{id:'toast'});t.textContent=m;t.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>t.style.display='none',Math.min(9000,2500+m.length*60))}
+function dlg(msg,inp){return new Promise(res=>{const bg=document.createElement('div');bg.className='dlg-bg';
+ bg.innerHTML=`<div class="dlg"><p></p>${inp!==undefined?'<input>':''}<div class="act"><button class="b" data-x>ยกเลิก</button><button class="b p" data-ok>ตกลง</button></div></div>`;
+ bg.querySelector('p').textContent=msg;const i=bg.querySelector('input');if(i)i.value=inp||'';document.body.appendChild(bg);(i||bg.querySelector('[data-ok]')).focus();
+ const done=v=>{bg.remove();res(v)};bg.querySelector('[data-ok]').onclick=()=>done(i?i.value:true);bg.querySelector('[data-x]').onclick=()=>done(i?null:false);
+ bg.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')done(i?i.value:true);if(e.key==='Escape')done(i?null:false)}})}
+const ask=m=>dlg(m),askText=(m,v)=>dlg(m,v||'');
+
+/* ===== เข้าสู่ระบบผู้แก้ไข ===== */
+const PWH='c77f4b5e35710a05607c64140c218558a7c463be57b93ecb953f586f20e0ccf7';let EMP='';
+function sha256(m){const K=[],H=[];let n=2,c=0;const f=x=>(x-(x|0))*4294967296|0;while(c<64){let p=1;for(let i=2;i*i<=n;i++)if(n%i===0){p=0;break}if(p){if(c<8)H[c]=f(Math.pow(n,1/2));K[c++]=f(Math.pow(n,1/3))}n++}
+ const b=unescape(encodeURIComponent(m)),l=b.length*8,w=[];let i;for(i=0;i<b.length;i++)w[i>>2]|=b.charCodeAt(i)<<((3-i%4)*8);w[i>>2]|=0x80<<((3-i%4)*8);w[((l+64>>9)<<4)+15]=l;
+ const r=(x,y)=>x>>>y|x<<32-y;let h=H.slice();for(let j=0;j<w.length;j+=16){const W=w.slice(j,j+16);for(let t=0;t<16;t++)W[t]|=0;let [a,bb,cc,d,e,ff,g,hh]=h;
+  for(let t=0;t<64;t++){if(t>15){const x=W[t-15],y=W[t-2];W[t]=(W[t-16]+(r(x,7)^r(x,18)^x>>>3)+W[t-7]+(r(y,17)^r(y,19)^y>>>10))|0}
+   const t1=hh+(r(e,6)^r(e,11)^r(e,25))+(e&ff^~e&g)+K[t]+W[t]|0,t2=(r(a,2)^r(a,13)^r(a,22))+(a&bb^a&cc^bb&cc)|0;hh=g;g=ff;ff=e;e=d+t1|0;d=cc;cc=bb;bb=a;a=t1+t2|0}
+  h=[a,bb,cc,d,e,ff,g,hh].map((v,k)=>v+h[k]|0)}
+ return h.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')}
+function login(){return new Promise(res=>{const bg=document.createElement('div');bg.className='dlg-bg';
+ bg.innerHTML=`<div class="dlg"><p><b>เข้าสู่โหมดแก้ไข</b></p><label class="note">รหัสพนักงาน<input id="lgE" autocomplete="off" inputmode="text"></label><label class="note">รหัสผ่าน<input id="lgP" type="password" autocomplete="off"></label><div class="note" id="lgErr" style="color:#b91c1c;min-height:18px;margin:-6px 0 8px"></div><div class="act"><button class="b" data-x>ยกเลิก</button><button class="b p" data-ok>เข้าสู่ระบบ</button></div></div>`;
+ document.body.appendChild(bg);const e=bg.querySelector('#lgE'),p=bg.querySelector('#lgP');e.focus();
+ const done=v=>{bg.remove();res(v)};
+ const go=()=>{const id=e.value.trim().toUpperCase();if(!id){bg.querySelector('#lgErr').textContent='กรอกรหัสพนักงาน';e.focus();return}
+  if(sha256('eqaa|'+p.value)!==PWH){bg.querySelector('#lgErr').textContent='รหัสผ่านไม่ถูกต้อง';p.value='';p.focus();return}
+  EMP=id;try{sessionStorage.setItem('eqaa_emp',id)}catch(_){}done(true);const rp=ROSTER.find(q=>q.id.toUpperCase()===id);say('เข้าสู่ระบบแล้ว · '+(rp?rp.n+' (กะ '+rp.s+')':'รหัสพนักงาน '+id))};
+ bg.querySelector('[data-ok]').onclick=go;bg.querySelector('[data-x]').onclick=()=>done(false);
+ bg.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter')go();if(ev.key==='Escape')done(false)}})}
+try{EMP=sessionStorage.getItem('eqaa_emp')||''}catch(e){}
+function logout(){EMP='';try{sessionStorage.removeItem('eqaa_emp')}catch(e){}setEdit(false);say('ออกจากระบบแล้ว')}
+/* ===== ผู้แก้ไข · ประวัติ · โซน · ระบบกลาง ===== */
+let PENDING=!!(window.claude&&window.claude.use),DB=null,USR=null,ME=null,CANW=null,READY=false,DLNS=null,NOTE='',LNAME='',LOGS=[],LOCALLOG=[],NAMES={},UPD=null,ZMODE=false,ZACT=null,DIRTY=false,SAVING=false,SAVET=null;
+const LP='eqaa/layout',SHIFTS=['A','B'],ZCOL=['#2563eb','#16a34a','#db2777','#ea580c','#7c3aed','#0891b2','#ca8a04','#dc2626'];
+function ensureIds(){const u=new Set();D.forEach(x=>{if(!x.id||u.has(x.id))x.id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);u.add(x.id)})}
+function localName(){if(LNAME)return LNAME;try{LNAME=localStorage.getItem('eqaa_editor')||''}catch(e){}return LNAME}
+const BY=()=>Object.assign(ME?{id:ME}:{},{emp:EMP||'',n:EMP||localName()||'ไม่ระบุชื่อ'});
+const nm=b=>!b?'-':b.emp?((ROSTER.find(q=>q.id.toUpperCase()===b.emp)||{}).n?(ROSTER.find(q=>q.id.toUpperCase()===b.emp).n+' ('+b.emp+')'):'รหัส '+b.emp)+(''+(b.id&&NAMES[b.id]?' · '+NAMES[b.id]:'')):b.id?(NAMES[b.id]||'ผู้ใช้'):(b.n||'ไม่ระบุชื่อ');
+const fmtT=t=>{try{return new Date(t).toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+const zOf=a=>Z.zones.find(z=>z.id===Z.m[a]);
+const pos=x=>'แถว '+x.r+' ช่อง '+colL(x.c);
+function track(b){const by=BY(),t=Date.now(),E=[],bm=new Map(b.D.map(x=>[x.id,x])),am=new Map(D.map(x=>[x.id,x])),touch=new Set();
+ const add=(k,x,txt)=>{E.push({t,by,k,mid:x?x.id:'',a:x?x.a:'',txt,note:NOTE||''});if(x)touch.add(x.id)};
+ D.forEach(x=>{const o=bm.get(x.id);if(!o){add('add',x,`เพิ่มเครื่อง ${x.a} · ${x.mdl||'-'}${x.no?' #'+x.no:''} ที่${pos(x)}`);return}
+  if(o.a!==x.a)add('asset',x,`เปลี่ยนเลข Asset ${o.a} → ${x.a}`);
+  if((o.mdl||'')!==(x.mdl||'')||(o.no||'')!==(x.no||''))add('model',x,`เปลี่ยนโมเดล ${o.mdl||'-'}${o.no?' #'+o.no:''} → ${x.mdl||'-'}${x.no?' #'+x.no:''}`);
+  if((o.st||'')!==(x.st||''))add('st',x,`เปลี่ยน Station ${o.st||'-'} → ${x.st||'-'}`);
+  if(o.r!==x.r||o.c!==x.c)add('move',x,`ย้ายจาก${pos(o)} ไป${pos(x)}`);
+  if((o.own||[]).join('|')!==(x.own||[]).join('|'))add('own',x,`ผู้รับผิดชอบ ${(o.own||[]).join(', ')||'-'} → ${(x.own||[]).join(', ')||'-'}`);
+  if(!!o.noaa!==!!x.noaa)add('aa',x,x.noaa?'ตั้งไม่ให้มีเลข AA':'ให้มีเลข AA');});
+ b.D.forEach(o=>{if(!am.has(o.id))E.push({t,by,k:'del',mid:o.id,a:o.a,txt:`ลบเครื่อง ${o.a} · ${o.mdl||'-'}${o.no?' #'+o.no:''} จาก${pos(o)}`,note:NOTE||''})});
+ const bz=b.Z||{zones:[],m:{}},zn=(Z_,id)=>(Z_.zones.find(z=>z.id===id)||{}).name||'-';
+ Z.zones.forEach(z=>{const o=bz.zones.find(q=>q.id===z.id);if(!o){add('zone',null,`สร้างโซน ${z.name}`);return}
+  if(o.name!==z.name)add('zone',null,`เปลี่ยนชื่อโซน ${o.name} → ${z.name}`);
+  SHIFTS.forEach(k=>{{const a=ownL(o,k).filter(Boolean).join(', '),b=ownL(z,k).filter(Boolean).join(', ');if(a!==b)add('zone',null,`ผู้รับผิดชอบกะ ${k} ของ ${z.name}: ${a||'-'} → ${b||'-'}`)}});
+  SHIFTS.forEach(k=>{if((o.lead[k]||'')!==(z.lead[k]||''))add('zone',null,`หัวหน้าช่างกะ ${k} ของ ${z.name}: ${o.lead[k]||'-'} → ${z.lead[k]||'-'}`)})});
+ bz.zones.forEach(o=>{if(!Z.zones.some(z=>z.id===o.id))add('zone',null,`ลบโซน ${o.name}`)});
+ const ch={};D.forEach(x=>{const ob=bm.get(x.id),pa=ob?bz.m[ob.a]:undefined,na=Z.m[x.a];if(ob&&pa!==na){const k=na?zn(Z,na):'ไม่มีโซน';(ch[k]=ch[k]||[]).push(x)}});
+ Object.entries(ch).forEach(([k,L])=>{if(L.length<=3)L.forEach(x=>add('zone',x,`ย้าย ${x.a} เข้า ${k}`));else add('zone',null,`ใส่ ${L.length} เครื่องเข้า${k==='ไม่มีโซน'?'สถานะไม่มีโซน':' '+k} (${L.map(x=>x.aa||x.a).slice(0,6).join(', ')}${L.length>6?' …':''})`)});
+ const lay=o=>JSON.stringify([o.WALL,o.LABR,o.WTXT,o.FX,o.HA]);
+ if(lay(b)!==lay(state()))add('layout',null,'แก้ผังแถว / ทางเดิน / กำแพง / วัตถุ');
+ D.forEach(x=>{if(touch.has(x.id)){x.ub=by;x.ut=t}});
+ if(E.length)writeLog(E)}
+function writeLog(E){if(DB){E.forEach(e=>{const id=e.t.toString(36)+Math.random().toString(36).slice(2,7);DB.collection('eqaalog').doc(id).set(e).catch(()=>{})})}
+ else{LOCALLOG=E.concat(LOCALLOG).slice(0,400);try{localStorage.setItem('eqaa_log',JSON.stringify(LOCALLOG))}catch(e){}refreshLogs()}}
+const allLogs=()=>DB?LOGS:LOCALLOG;
+function histHtml(mid,n){const L=allLogs().filter(e=>e.mid===mid).slice(0,n);if(!L.length)return '<h4>ประวัติเครื่องนี้</h4><div class="none">ยังไม่มีประวัติการแก้ไข</div>';
+ needNames(L.map(e=>e.by));return '<h4>ประวัติเครื่องนี้</h4><ul>'+L.map(e=>`<li>${fmtT(e.t)} · <b>${esc(nm(e.by))}</b> · ${esc(e.txt)}${e.note?` <span class="none">(${esc(e.note)})</span>`:''}</li>`).join('')+'</ul>'}
+const KL={own:'ผู้รับผิดชอบ',add:'เพิ่ม',del:'ลบ',asset:'Asset',model:'โมเดล',st:'Station',move:'ย้าย',aa:'เลข AA',zone:'โซน',layout:'ผัง'};
+function logTbl(){if($('#lgm').hidden)return;const q=nz($('#lgq').value),L=allLogs();needNames(L.map(e=>e.by));
+ const F=L.filter(e=>!q||nz([e.a,e.txt,e.note,nm(e.by)].join(' ')).includes(q));
+ $('#lgb').innerHTML=F.slice(0,400).map(e=>`<tr><td class="tt">${fmtT(e.t)}</td><td>${esc(nm(e.by))}</td><td><span class="kk k-${e.k}">${KL[e.k]||e.k}</span></td><td>${esc(e.txt)}${e.note?`<div class="none">หมายเหตุ: ${esc(e.note)}</div>`:''}</td></tr>`).join('')||'<tr><td colspan="4" class="none" style="padding:10px">ยังไม่มีประวัติ</td></tr>';
+ $('#lgc').textContent=F.length+' รายการ';$('#lgn').textContent=DB?'ประวัติเก็บในระบบกลาง ทุกคนที่เปิดหน้านี้เห็นเหมือนกัน':'ประวัติเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น (เปิดผ่านลิงก์ระบบกลางเพื่อให้ทุกคนเห็น)'}
+function refreshLogs(){logTbl();if(!$('#dmb').classList.contains('show'))return;const a=$('#dmd').dataset.a;if(a)showDetail(a)}
+let NEEDT=null;const NEED=new Set();
+function needNames(bys){if(!USR)return;bys.forEach(b=>{if(b&&b.id&&!(b.id in NAMES))NEED.add(b.id)});if(!NEED.size||NEEDT)return;
+ NEEDT=setTimeout(async()=>{const ids=[...NEED];NEED.clear();NEEDT=null;try{const ps=await USR.profiles(ids);ids.forEach(i=>NAMES[i]=(ps&&ps[i]&&ps[i].name)||'ผู้ใช้');refreshLogs();if(ED&&ED.x&&!$('#pn').hidden){$('#f_hist').innerHTML=histHtml(ED.x.id,8)}syncLine()}catch(e){}},50)}
+/* โซน */
+function zpanel(){setTimeout(fillDl,0);const cnt={};Object.values(Z.m).forEach(id=>cnt[id]=(cnt[id]||0)+1);if(!ZACT||!Z.zones.some(z=>z.id===ZACT))ZACT=Z.zones[0]?.id||null;
+ $('#zp').innerHTML=`<div class="note" style="margin-bottom:8px"><b>โซน หัวหน้าช่าง และผู้รับผิดชอบประจำกะ</b> · พิมพ์รหัสพนักงานแล้วเลือกจากรายการ · ใส่เครื่องเข้าโซนได้ 3 วิธี: เปิด "คลิกเครื่องเพื่อใส่โซน", ใส่ตามช่วงเลข AA, หรือเลือกโซนในหน้าแก้ไขเครื่อง</div>
+ <table><tr><th></th><th>สี</th><th>ชื่อโซน</th>${SHIFTS.map(k=>`<th>หัวหน้าช่าง กะ ${k}</th><th>ผู้รับผิดชอบ กะ ${k} (2 คน)</th>`).join('')}<th>เครื่อง</th><th></th></tr>
+ ${Z.zones.map(z=>`<tr class="${z.id===ZACT?'zact':''}" data-z="${z.id}"><td><input type="radio" name="za" ${z.id===ZACT?'checked':''}></td><td><input type="color" value="${esc(z.color)}" data-k="color"></td><td><input type="text" value="${esc(z.name)}" data-k="name"></td>${SHIFTS.map(k=>`<td><input type="text" value="${esc(z.lead[k]||'')}" data-l="${k}" placeholder="พิมพ์รหัสพนักงาน"></td><td class="o2">${[0,1].map(n=>`<input type="text" value="${esc(ownL(z,k)[n]||'')}" data-o="${k}" data-n="${n}" placeholder="คนที่ ${n+1}: พิมพ์รหัส">`).join('')}</td>`).join('')}<td>${cnt[z.id]||0}</td><td><button class="b dg" data-del>ลบ</button></td></tr>`).join('')||`<tr><td colspan="${SHIFTS.length*2+5}" class="note">ยังไม่มีโซน กด "เพิ่มโซน"</td></tr>`}</table>
+ <div class="zb"><button class="b p" id="zadd">+ เพิ่มโซน</button><label class="chk" style="color:var(--ink)"><input type="checkbox" id="zclk" ${ZMODE?'checked':''}>คลิกเครื่องเพื่อใส่/เอาออกจากโซนที่เลือก</label><span style="margin-left:12px">ใส่ตามช่วง AA</span><input type="text" id="zf" placeholder="AA-01"> ถึง <input type="text" id="zt" placeholder="AA-20"><button class="b" id="zrng">ใส่</button></div>`;
+ $('#zp').querySelectorAll('tr[data-z]').forEach(tr=>{const id=tr.dataset.z,Zf=()=>Z.zones.find(q=>q.id===id);
+  tr.querySelector('input[type=radio]').onchange=()=>{ZACT=id;zpanel()};
+  tr.querySelectorAll('input[data-k]').forEach(i=>i.onchange=()=>{const v=i.value.trim();if(i.dataset.k==='name'&&!v){i.value=Zf().name;return}NOTE='';mut(()=>Zf()[i.dataset.k]=v);zpanel()});
+  tr.querySelectorAll('input[data-l]').forEach(i=>acBind(i,i.dataset.l));tr.querySelectorAll('input[data-o]').forEach(i=>{acBind(i,i.dataset.o);i.onchange=()=>{NOTE='';mut(()=>{const z=Zf(),k=i.dataset.o,L=ownL(z,k);L[+i.dataset.n]=i.value.trim();z.own=z.own||{};z.own[k]=[L[0]||'',L[1]||'']});zpanel()}});tr.querySelectorAll('input[data-l]').forEach(i=>i.onchange=()=>{NOTE='';mut(()=>Zf().lead[i.dataset.l]=i.value.trim());zpanel()});
+  tr.querySelector('[data-del]').onclick=async()=>{const z=Zf(),n=Object.values(Z.m).filter(v=>v===id).length;if(!await ask(`ลบ ${z.name}${n?` และเอาเครื่อง ${n} เครื่องออกจากโซนนี้`:''}?`))return;NOTE='';mut(()=>{Z.zones=Z.zones.filter(q=>q.id!==id);for(const a in Z.m)if(Z.m[a]===id)delete Z.m[a]});zpanel()}});
+ $('#zadd').onclick=()=>{const n=Z.zones.length,id='z'+Date.now().toString(36);NOTE='';mut(()=>Z.zones.push({id,name:'โซน '+(n+1),color:ZCOL[n%ZCOL.length],lead:{}}));ZACT=id;zpanel()};
+ $('#zclk').onchange=e=>{ZMODE=e.target.checked;document.body.classList.toggle('zm',ZMODE);render()};
+ $('#zrng').onclick=()=>{if(!ZACT)return say('เพิ่มหรือเลือกโซนก่อน');const nn=v=>+(String(v).match(/\d+/)||[0])[0];let f=nn($('#zf').value),t=nn($('#zt').value);if(!f||!t)return;if(f>t)[f,t]=[t,f];NOTE='';mut(()=>D.forEach(x=>{const k=nn(x.aa);if(x.aa&&k>=f&&k<=t)Z.m[x.a]=ZACT}));zpanel()}}
+/* รายละเอียดเครื่อง */
+function zoneMode(on){ZMODE=on;$('#zp').hidden=!on;document.body.classList.toggle('zm',on);$('#zBtn').classList.toggle('on',on);if(on){closePn&&closePn();zpanel();$('#zp').scrollIntoView({block:'nearest'})}render()}
+/* ระบายโซน */
+let ZP=null;
+function zpaint(el){if(!ZP||!el||ZP.set.has(el.dataset.a))return;ZP.set.add(el.dataset.a);ZP.els.push(el);const z=Z.zones.find(q=>q.id===ZACT);
+ el.style.outline=ZACT==='__erase'?'3px dashed #94a3b8':`3px solid ${z?z.color:'#999'}`;el.style.outlineOffset='1px';el.classList.add('zpt')}
+function zcommit(){if(!ZP)return;const set=[...ZP.set],one=set.length===1;ZP.els.forEach(e=>e.classList.remove('zpt'));ZP=null;if(!set.length)return;
+ if(ZACT!=='__erase'&&!Z.zones.some(q=>q.id===ZACT)){render();return say('เลือกโซนก่อน')}
+ NOTE='';mut(()=>set.forEach(a=>{if(ZACT==='__erase')delete Z.m[a];else if(one&&Z.m[a]===ZACT)delete Z.m[a];else Z.m[a]=ZACT}));zpanel()}
+(function(){const g=$('#g');
+ g.addEventListener('pointerdown',e=>{if(!(EDIT&&ZMODE&&window.ZPAINT))return;const el=e.target.closest('.c');if(!el)return;e.preventDefault();ZP={set:new Set(),els:[],id:e.pointerId};zpaint(el)});
+ document.addEventListener('pointermove',e=>{if(!ZP)return;const t=document.elementFromPoint(e.clientX,e.clientY);const el=t&&t.closest('#g .c');if(el)zpaint(el)});
+ document.addEventListener('pointerup',()=>{if(ZP)zcommit()});document.addEventListener('pointercancel',()=>{if(ZP)zcommit()});})();
+/* คำอธิบายโซนใต้แผนผัง */
+let ZHI=null;
+function zlegend(){const el=$('#zleg');if(!el)return;if(!Z.zones.length){el.innerHTML='';return}const cnt={};Object.values(Z.m).forEach(id=>cnt[id]=(cnt[id]||0)+1);
+ el.innerHTML='<div class="zlh">โซนและหัวหน้าโซน <span class="note">แตะโซนเพื่อเน้นเครื่องในโซน</span></div>'+Z.zones.map(z=>`<button class="zl${ZHI===z.id?' on':''}" data-z="${z.id}" style="--zc:${esc(z.color)}"><i></i><b>${esc(z.name)}</b><span>${SHIFTS.map(k=>`กะ ${k}: ${esc((z.lead||{})[k]||'-')}`).join(' · ')}</span><em>${cnt[z.id]||0} เครื่อง</em></button>`).join('');
+ el.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ZHI=ZHI===b.dataset.z?null:b.dataset.z;render()})}
+
+function showDetail(a){const x=D.find(y=>y.a===a);if(!x)return;const sd=side(x),z=zOf(a);if(x.ub)needNames([x.ub]);
+ $('#dmd').dataset.a=a;$('#dmd').style.setProperty('--hd',sd==='FA'?'#05538D':sd==='LD'?'#148790':'#1f2a37');
+ $('#dmd').innerHTML=`<div class="dmh"><div><div class="t1">${x.aa?`<span class="aab">${x.aa}</span>`:''}${esc(x.a)}</div><div class="t2">${esc(x.mdl||'-')} ${x.no?'#'+esc(x.no):''}</div></div><button id="dmx" aria-label="ปิด">×</button></div>
+ <dl><dt>เลข AA</dt><dd>${x.aa||'<span class="none">ไม่มีเลข</span>'}</dd><dt>โมเดล</dt><dd>${esc(x.mdl||'-')}</dd><dt>เลขเครื่อง</dt><dd>${x.no?'#'+esc(x.no):'-'}</dd><dt>เลข Asset</dt><dd>${esc(x.a)}</dd>
+ <dt>Station</dt><dd>${esc(x.st||'-')}${sd?' · '+(sd==='LD'?'LD lens':'FA'):''}</dd><dt>ตำแหน่ง</dt><dd style="font-weight:400">${where(x)}</dd>
+ <dt>อัปเดตล่าสุด</dt><dd style="font-weight:400">${x.ut?`${esc(nm(x.ub))} · ${fmtT(x.ut)}`:'<span class="none">ยังไม่มีการแก้ไข</span>'}</dd></dl>
+ <div class="zs">${z?`<div class="zh"><i style="background:${esc(z.color)}"></i>${esc(z.name)}</div><table>${SHIFTS.map(k=>`<tr><td>หัวหน้าช่าง กะ ${k}</td><td><b>${esc(z.lead[k]||'')||'<span class="none">ยังไม่ได้ระบุ</span>'}</b></td></tr><tr><td>ผู้รับผิดชอบ กะ ${k}</td><td><b>${ownL(z,k).filter(Boolean).map(esc).join('<br>')||'<span class="none">ยังไม่ได้ระบุ</span>'}</b></td></tr>`).join('')}</table>`
+  :`<div class="zh"><span class="none">ยังไม่ได้กำหนดโซน</span></div>`}</div><div class="hl">${histHtml(x.id,5)}</div>`;
+ $('#dmb').classList.add('show');$('#dmx').onclick=hideDetail}
+function hideDetail(){$('#dmb').classList.remove('show');$('#dmd').dataset.a=''}
+/* ระบบกลาง */
+function syncLine(){const el=$('#sync');if(PENDING){el.textContent='กำลังเชื่อมต่อระบบกลาง…';return}if(!DB){el.textContent='ไฟล์ออฟไลน์ · การแก้ไขบันทึกในเบราว์เซอร์เครื่องนี้ ใช้ "บันทึกเป็นไฟล์ HTML" เพื่อส่งต่อ';return}
+ if(!READY){el.textContent='กำลังโหลดข้อมูลจากระบบกลาง…';return}
+ el.textContent=UPD&&UPD.at?`ข้อมูลกลาง · อัปเดตล่าสุดโดย ${nm(UPD.by)} เมื่อ ${fmtT(UPD.at)}`:'ข้อมูลกลาง · ยังไม่มีการแก้ไข';if(UPD&&UPD.by)needNames([UPD.by])}
+function setRole(){const r=$('#role');if(PENDING){r.textContent='กำลังเชื่อมต่อ…';r.className='chip';return}if(!DB){r.textContent='ไฟล์ออฟไลน์';r.className='chip';return}
+ if(CANW===false){r.textContent='ดูอย่างเดียว';r.className='chip ro';$('#edBtn').hidden=true}else{r.textContent=CANW?'ผู้แก้ไข':'ผู้ใช้';r.className='chip ok';$('#edBtn').hidden=false}}
+const core=o=>JSON.stringify([o.D,o.WALL,o.LABR,o.WTXT,o.FX,o.HA,o.Z]);
+function queueSave(){DIRTY=true;$('#sv').textContent='กำลังบันทึก…';clearTimeout(SAVET);SAVET=setTimeout(flush,600)}
+async function flush(){if(!READY){SAVET=setTimeout(flush,800);$('#sv').textContent='รอโหลดข้อมูลกลางก่อนบันทึก…';return}if(SAVING){SAVET=setTimeout(flush,400);return}SAVING=true;DIRTY=false;const st=JSON.parse(JSON.stringify(state()));st.upd={by:BY(),at:Date.now()};
+ try{await DB.doc(LP).set(st);UPD=st.upd;$('#sv').textContent='บันทึกขึ้นระบบกลางแล้ว '+new Date().toLocaleTimeString('th-TH');syncLine()}
+ catch(e){DIRTY=true;$('#sv').textContent='บันทึกไม่สำเร็จ';say('บันทึกขึ้นระบบกลางไม่สำเร็จ: '+(e&&e.message||e)+'\nตรวจสิทธิ์การแก้ไข หรือการเชื่อมต่อ แล้วลองแก้อีกครั้ง')}
+ SAVING=false}
+function migBanner(){const box=$('#mig');box.innerHTML='';if(!DB||!READY||CANW===false)return;let L=null;try{L=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!L||!L.D||core(L)===core(state())){return}
+ box.innerHTML='<div class="mig">พบการแก้ไขที่ค้างอยู่ในเครื่องนี้ (ก่อนมีระบบกลาง) <button class="b p" id="mgU">ส่งขึ้นระบบกลาง</button><button class="b" id="mgD">ทิ้ง</button></div>';
+ $('#mgU').onclick=async()=>{if(!await ask('แทนที่ข้อมูลกลางด้วยการแก้ไขในเครื่องนี้?'))return;NOTE='นำการแก้ไขจากเครื่องนี้ขึ้นระบบกลาง';mut(()=>apply(Object.assign({},L,{Z:L.Z||Z})));NOTE='';try{localStorage.removeItem(KEY)}catch(e){}box.innerHTML=''};
+ $('#mgD').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}box.innerHTML=''}}
+async function initCloud(){
+ try{if(window.claude&&claude.use){claude.use('downloads').then(d=>{DLNS=d}).catch(()=>{});
+  const pend=setTimeout(()=>{PENDING=false;setRole();syncLine()},12000);const [db,us]=await Promise.all([claude.use('db'),claude.use('user')]);clearTimeout(pend);PENDING=false;USR=us;
+  if(!db){setRole();syncLine();return}const late=HIST.length>0;DB=db;READY=false;if(!late){HIST=[];$('#un').disabled=true;apply(SEED);render()}else queueSave();syncLine();setRole();
+  try{ME=us?await us.id():null}catch(e){}
+  try{CANW=us?await us.can('data.write'):null}catch(e){CANW=null}setRole();
+  const tm=setTimeout(()=>{if(!READY){READY=true;syncLine();migBanner()}},8000);
+  DB.doc(LP).onSnapshot(snap=>{const md=snap.metadata||{};
+   if(!snap.exists){if(!md.fromCache){READY=true;clearTimeout(tm);syncLine();migBanner()}return}
+   const d=snap.data();if(!md.fromCache){READY=true;clearTimeout(tm)}
+   if(DIRTY||SAVING){syncLine();return}
+   UPD=d.upd||null;if(core(d)!==core(state())){apply(JSON.parse(JSON.stringify(d)));render();if(!$('#zp').hidden)zpanel();tbl();if(FOUND&&$('#dmb').classList.contains('show'))showDetail($('#dmd').dataset.a)}
+   syncLine();migBanner()},err=>{READY=true;$('#sync').textContent='เชื่อมระบบกลางไม่ได้: '+(err&&err.message||err)});
+  DB.collection('eqaalog').orderBy('t','desc').limit(500).onSnapshot(q=>{LOGS=q.docs.map(d=>d.data());refreshLogs()},()=>{});
+ }}catch(e){}
+ if(!DB){setRole();syncLine()}}
+/* ===== EDIT LAYER ===== */
+let EDIT=false,SEL=null,ED=null,HIST=[],DRAG=null,FX=JSON.parse(JSON.stringify(SEED.FX||[])),FSEL=null,FEd=null;
+const KEY='eqaa_layout_v1',clone=o=>JSON.parse(JSON.stringify(o)),WM=()=>WALL.size?Math.min(...WALL):0;
+let HA={};const haBlk=(r,c)=>{const s=HA[r];return !!s&&((c<=14&&s!=='R')||(c>=17&&s!=='L'))};
+let Z={zones:[],m:{}};
+const state=()=>({ver:SEED.ver,D,WALL:[...WALL],LABR,WTXT,FX,HA,Z});
+function persist(){if(DB){queueSave();return}try{localStorage.setItem(KEY,JSON.stringify(state()));$('#sv').textContent='บันทึกอัตโนมัติในเบราว์เซอร์แล้ว '+new Date().toLocaleTimeString('th-TH')}catch(e){$('#sv').textContent='บันทึกในเบราว์เซอร์ไม่ได้ — ใช้ปุ่ม "บันทึกเป็นไฟล์ HTML" แทน'}}
+function apply(s){Z=clone(s.Z||SEED.Z||{zones:[],m:{}});if(!Z.zones)Z={zones:[],m:{}};HA=clone(s.HA||SEED.HA||{});FX=clone(s.FX||[]).filter(f=>!(f.k==='aisle'&&haBlk(f.r,f.c)));D=clone(s.D);ensureIds();WALL=new Set(s.WALL);LABR=s.LABR;WTXT=s.WTXT}
+function loadState(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.ver===SEED.ver)apply(s)}catch(e){}}
+function mut(fn){const b=JSON.stringify(state());HIST.push(b);if(HIST.length>60)HIST.shift();fn();ensureIds();track(JSON.parse(b));persist();render();$('#un').disabled=false}
+function undo(){const h=HIST.pop();if(!h)return;const b=JSON.parse(JSON.stringify(state()));apply(JSON.parse(h));NOTE='เลิกทำ';track(b);NOTE='';persist();render();tbl();$('#un').disabled=!HIST.length}
+const chkPos=(r,c)=>haBlk(r,c)?'แถวนี้เป็นทางเดินแนวนอน วางไม่ได้':!(Number.isInteger(r)&&r>=1)||!((c>=1&&c<=14)||(c>=17&&c<=40))?'ตำแหน่งไม่ถูกต้อง: แถวต้อง ≥ 1 และคอลัมน์ 1–14 (ซ้าย) หรือ 17 ขึ้นไป (ขวา)':WALL.has(r)?'แถวนี้เป็นกำแพง วางเครื่องไม่ได้':fxAt(r,c)?'ช่องนี้มีวัตถุ (ทางเดิน/เสา/โต๊ะ ฯลฯ) อยู่แล้ว':'';
+function fillModels(){const s=$('#mdl'),cur=s.value;s.innerHTML='<option value="">ทุกรุ่น</option>'+[...new Set(D.map(x=>x.mdl).filter(Boolean))].sort().map(m=>`<option>${esc(m)}</option>`).join('');s.value=cur}
+function shiftRows(from,d){const nh={};for(const k in HA){const r=+k;nh[r>=from?r+d:r]=HA[k]}HA=nh;FX.forEach(f=>{if(f.r>=from)f.r+=d});D.forEach(x=>{if(x.r>=from)x.r+=d});WALL=new Set([...WALL].map(r=>r>=from?r+d:r));if(LABR>=from)LABR+=d}
+function numberAA(){D.forEach(x=>x.aa='');[...D].filter(x=>!x.noaa).sort((a,b)=>b.r-a.r||a.c-b.c).forEach((x,i)=>x.aa='AA-'+String(i+1).padStart(2,'0'))}
+let RC=31,HL='';
+function render(){
+ fillModels();HL='';RC=Math.max(30,...D.map(x=>x.c),...FX.map(f=>f.c+(f.w||1)-1))+(EDIT?1:0);{const g=$('#g'),n=RC-16;const mc=n>14?38:42;g.style.gridTemplateColumns=(EDIT?'34px ':'')+`repeat(14,minmax(${mc}px,1fr)) 28px repeat(${n},minmax(${mc}px,1fr))`;g.style.minWidth=((EDIT?39:0)+28+(14+n)*(mc+5))+'px'}numberAA();
+ const M=$('#mdl').value,SD=$('#side').value,at={};D.forEach(x=>at[x.r+'|'+x.c]=x);
+ const cov=new Set(),fxS={};FX.forEach(f=>{fxS[f.r+'|'+f.c]=f;for(let i=1;i<(f.w||1);i++)cov.add(f.r+'|'+(f.c+i))});
+ const rows=new Set([...D.map(x=>x.r),...FX.map(f=>f.r),...Object.keys(HA).map(Number)]),mx=Math.max(0,...rows,...WALL)+(EDIT?1:0),o=EDIT?1:0,G=(a,b)=>`grid-column:${a+o}/${b+o}`,wm=WM();
+ let h=(EDIT?'<div></div>':'')+`<div class="zone" style="${G(1,15)}">ฝั่งซ้าย</div><div></div><div class="zone" style="${G(16,RC)}">ฝั่งขวา</div>`;
+ for(let r=1;r<=mx;r++){
+  const rl=EDIT?`<div class="rl${WALL.has(r)?' w':HA[r]?' h':''}" data-r="${r}" title="คลิกเพื่อจัดการแถว">${r}</div>`:'';
+  if(WALL.has(r)){const t=r===wm?`<span>${esc(WTXT)}</span>`:'';h+=`${rl}<div class="wall" style="${G(1,15)}">${t}</div><div class="aisle"></div><div class="wall" style="${G(16,RC)}">${t}</div>`;continue}
+  if(!rows.has(r)&&!EDIT){h+=`<div class="sp" style="${G(1,15)}"></div><div class="aisle sp"></div><div class="sp" style="${G(16,RC)}"></div>`;continue}
+  h+=rl;
+  for(let c=1;c<RC+1;c++){
+   if(haBlk(r,c)){const pf=fxS[r+'|'+c];if(pf){h+=fxHtml(pf).replace('class="fx ','class="fx inha ');continue}if(cov.has(r+'|'+c))continue;const se=c<=14?14:RC;let e=c;while(e<se&&!fxS[r+'|'+(e+1)]&&!cov.has(r+'|'+(e+1)))e++;h+=`<div class="ha" style="grid-column:span ${e-c+1}">${(e-c>=2&&HL!==r+(c<=14?'L':'R'))?(HL=r+(c<=14?'L':'R'),'<span>ทางเดิน</span>'):''}</div>`;c=e;continue}
+   if(c===15){h+=`<div class="aisle${r===LABR?' lab':''}"></div>`;continue}
+   if(c===16)continue;
+   if(cov.has(r+'|'+c))continue;
+   const f=fxS[r+'|'+c];if(f){h+=fxHtml(f);continue}
+   const x=at[r+'|'+c];
+   if(!x){h+=EDIT?`<div class="slot" data-r="${r}" data-c="${c}"></div>`:'<div></div>';continue}
+   const sd=side(x),dim=(M&&x.mdl!==M)||(SD&&sd!==SD),zz=($('#shz').checked||ZMODE)?zOf(x.a):null,dimZ=ZHI&&Z.m[x.a]!==ZHI,sm=(x.mdl||'').replace(/^\d+G\s*/,'');
+   h+=`<div class="c${FOUND===x.a?' found':''}${EDIT&&SEL===x.a?' sel':''}" style="${zz?`outline:3px solid ${zz.color};outline-offset:1px;--zt:${zz.color}2e;`:''}${dimZ?'filter:grayscale(1);opacity:.22;':''}--sd:${sd==='FA'?'#05538D':sd==='LD'?'#148790':'#cbd5da'};opacity:${dim?.15:1}" title="${esc((x.aa?x.aa+' · ':'')+(x.mc||x.a)+' · '+x.a)}" data-a="${esc(x.a)}" data-r="${r}" data-c="${c}"${EDIT&&!COARSE&&!ZMODE?' draggable="true"':''}>${FOUND===x.a?PIN:''}<span class="m">${esc(sm)}</span><span class="bd"><b>${x.no?'<small>#</small>'+esc(x.no):'–'}</b></span><i class="led"></i><span class="aa${x.aa?'':' no'}">${x.aa||'–'}</span></div>`}
+ }
+ zlegend();const g=$('#g');g.innerHTML=h;
+ g.querySelectorAll('.c').forEach(el=>el.onclick=()=>{if(Date.now()-DRAGEND<500)return;const a=el.dataset.a;if(EDIT&&ZMODE){if(!ZACT)return say('เพิ่มหรือเลือกโซนก่อน');NOTE='';mut(()=>{if(Z.m[a]===ZACT)delete Z.m[a];else Z.m[a]=ZACT});zpanel();return}if(EDIT)openPn(at[el.dataset.r+'|'+el.dataset.c]);else{$('#q').value=a;locate(a,false);showDetail(a)}});
+ if(!EDIT)return;
+ g.querySelectorAll('.c,.slot').forEach(el=>{const r=+el.dataset.r,c=+el.dataset.c;
+  if(el.classList.contains('c')){el.ondragstart=e=>{DRAG=el.dataset.a;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',DRAG)};el.ondragend=()=>DRAG=null}
+  else el.onclick=e=>chooser(r,c,e);
+  el.ondragover=e=>{if(DRAG){e.preventDefault();el.classList.add('over')}};el.ondragleave=()=>el.classList.remove('over');
+  el.ondrop=e=>{e.preventDefault();const d=DRAG||'';DRAG=null;if(d.startsWith('fx:'))moveFx(d.slice(3),r,c);else{const x=D.find(y=>y.a===d);if(x)place(x,r,c)}}});
+ g.querySelectorAll('.fx').forEach(el=>{el.onclick=()=>Date.now()-DRAGEND<500||openFx(FX.find(f=>f.id===el.dataset.fx));el.ondragstart=e=>{DRAG='fx:'+el.dataset.fx;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',DRAG)};el.ondragend=()=>DRAG=null});
+ g.querySelectorAll('.rl').forEach(el=>el.onclick=e=>rowMenu(+el.dataset.r,e));
+}
+function place(x,r,c){const er=chkPos(r,c);if(er)return say(er);if(x.r===r&&x.c===c)return;
+ const o=D.find(y=>y!==x&&y.r===r&&y.c===c);
+ mut(()=>{if(o){o.r=x.r;o.c=x.c}x.r=r;x.c=c})}
+/* editor panel */
+const au=()=>{const m=$('#f_mdl').value.trim(),n=$('#f_no').value.trim();return m?m+(n?' #'+n:''):''};
+function openPn(x,r,c){closeMenu();$('#pf').hidden=true;FEd=null;FSEL=null;ED={x,auto:''};SEL=x?x.a:null;const v=x||{a:'',mdl:'',st:'',mc:'',no:'',r,c};
+ $('#pt').textContent=x?'แก้ไขข้อมูลเครื่อง':'เพิ่มเครื่องใหม่';
+ fillSel(v);fillOwn(v);$('#dl_o').innerHTML=[...new Set(D.flatMap(y=>y.own||[]).concat(Z.zones.flatMap(z=>Object.values(z.lead||{}))).filter(Boolean))].sort().map(n=>`<option value="${esc(n)}">`).join('');['a','mdl','st','mc','no','r','c'].forEach(k=>$('#f_'+k).value=v[k]??'');mcUpd();$('#f_noaa').checked=!!v.noaa;$('#f_note').value='';
+ $('#f_zone').innerHTML='<option value="">— ไม่อยู่ในโซน —</option>'+Z.zones.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('')+'<option value="__new">+ สร้างโซนใหม่…</option>';$('#f_zone').value=x?(Z.m[x.a]||''):'';$('#f_zone').dataset.prev=$('#f_zone').value;PZ=null;zbUpd();
+ $('#f_meta').innerHTML=x?(x.ut?`แก้ไขล่าสุดโดย <b>${esc(nm(x.ub))}</b> · ${fmtT(x.ut)}`:'ยังไม่มีการแก้ไขตั้งแต่ตั้งระบบ'):'เพิ่มเครื่องใหม่ที่แถว '+r+' ช่อง '+colL(c);
+ $('#f_hist').innerHTML=x?histHtml(x.id,8):'';ED.auto=au();
+ $('#dl_m').innerHTML=[...new Set(D.map(y=>y.mdl).filter(Boolean))].sort().map(m=>`<option value="${esc(m)}">`).join('');
+ $('#dl_s').innerHTML=[...new Set(D.map(y=>y.st).filter(Boolean))].sort().map(m=>`<option value="${esc(m)}">`).join('');
+ $('#pdel').hidden=!x;$('#pn').hidden=false;render();$('#f_a').focus()}
+function closePn(){$('#pn').hidden=true;ED=null;SEL=null;if(EDIT)render()}
+async function savePn(){const g=k=>$('#f_'+k).value.trim(),x=ED.x,a=g('a').toUpperCase().replace(/\s+/g,''),r=+g('r'),c=+g('c');
+ if(!a)return say('กรุณากรอกเลข Asset');
+ if(!/^[A-Z]{4,6}\d{6,8}$/.test(a)&&!await ask('เลข Asset "'+a+'" รูปแบบไม่เหมือนเลขอื่น (ตัวอักษร 4-6 ตัว + ตัวเลข 6-8 หลัก) ยืนยันใช้เลขนี้?'))return;
+ if(x&&x.a!==a&&!await ask('เปลี่ยนเลข Asset จาก '+x.a+' เป็น '+a+' ?'))return;
+ if(D.some(y=>y!==x&&y.a===a))return say('เลข Asset นี้มีอยู่แล้วในแผนผัง');
+ const e=chkPos(r,c);if(e)return say(e);
+ const o=D.find(y=>y!==x&&y.r===r&&y.c===c);
+ if(o&&!x)return say('ช่องนี้มีเครื่องอยู่แล้ว เลือกช่องว่างหรือแก้ไขเครื่องเดิม');
+ if(o&&!await ask('ตำแหน่งนี้มีเครื่อง '+o.a+' อยู่ — สลับตำแหน่งกัน?'))return;
+ const mdl=g('mdl'),no=g('no'),mc=mdl?mdl+(no?' #'+no:''):a;if(!mdl)return say('เลือกรุ่น (Model) ก่อนบันทึก');if(!g('st'))return say('เลือก Station ก่อนบันทึก');
+ let zid=$('#f_zone').value;if(zid==='__new')zid='';const la=g('la'),lb=g('lb');NOTE=$('#f_note').value.trim();
+ mut(()=>{let t=x;if(!t){t={};D.push(t)}if(o){o.r=t.r;o.c=t.c}const oa=t.a;Object.assign(t,{a,mdl,st:g('st'),mc,no,r,c});if($('#f_noaa').checked)t.noaa=true;else delete t.noaa;if(oa&&oa!==a&&!D.some(y=>y!==t&&y.a===oa)){delete Z.m[oa]}if(PZ&&zid===PZ.id&&!Z.zones.some(q=>q.id===PZ.id))Z.zones.push(PZ);if(zid)Z.m[a]=zid;else delete Z.m[a];{const z=Z.zones.find(q=>q.id===zid);if(z){z.lead=z.lead||{};z.lead.A=la;z.lead.B=lb}}});NOTE='';
+ if(FOUND&&x&&FOUND===x.a)FOUND=a;closePn()}
+async function delPn(){const x=ED.x;if(!x||!await ask('ลบเครื่อง '+x.a+' ออกจากแผนผัง?'))return;NOTE=$('#f_note').value.trim();mut(()=>{D=D.filter(y=>y!==x);if(!D.some(y=>y.a===x.a))delete Z.m[x.a]});NOTE='';closePn()}
+/* row menu */
+function closeMenu(){$('#rm').hidden=true}
+function rowMenu(r,e){e.stopPropagation();const m=$('#rm'),w=WALL.has(r),n=(D.filter(x=>x.r===r).length+FX.filter(f=>f.r===r).length);
+ m.innerHTML=`<b>แถว ${r}${w?' (กำแพง)':n?' · '+n+' รายการ':' (ว่าง)'}</b>`+mi('up','up','แทรกแถวว่างด้านบน')+mi('dn','dn','แทรกแถวว่างด้านล่าง')+(w?mi('w','unwall','เปลี่ยนเป็นแถวเครื่องปกติ')+mi('wt','wt','แก้ข้อความกำแพง'):mi('w','wall','ตั้งเป็นกำแพง'))+(HA[r]?mi('h0','h0','ยกเลิกทางเดินแนวนอน'):'')+mi('hB','hB','ทางเดินแนวนอน ทั้งแถว')+mi('hL','hL','ทางเดินแนวนอน เฉพาะฝั่งซ้าย')+mi('hR','hR','ทางเดินแนวนอน เฉพาะฝั่งขวา')+mi('lab','lab','วางป้าย "ทางเดิน" ที่แถวนี้')+mi('del','del','ลบแถวนี้','dg');
+ showMenu(e);
+ m.onclick=ev=>{const bt=ev.target.closest('button'),k=bt&&bt.dataset.k;if(!k)return;closeMenu();rowAct(k,r)}}
+async function rowAct(k,r){
+ if(k==='h0'){mut(()=>{delete HA[r]});return}
+ if(k[0]==='h'&&k.length===2){const sd=k[1],blk=c=>(c<=14&&sd!=='R')||(c>=17&&sd!=='L');if(WALL.has(r))return say('แถวนี้เป็นกำแพง');if(D.some(x=>x.r===r&&blk(x.c)))return say('แถวนี้ยังมีเครื่องอยู่ในฝั่งที่เลือก ย้ายหรือลบก่อน');mut(()=>{FX=FX.filter(f=>!(f.r===r&&blk(f.c)));HA[r]=sd});return}
+
+ if(k==='up')mut(()=>shiftRows(r,1));
+ else if(k==='dn')mut(()=>shiftRows(r+1,1));
+ else if(k==='w'){if(WALL.has(r))mut(()=>WALL.delete(r));else if(D.some(x=>x.r===r)||FX.some(f=>f.r===r))say('แถวนี้ยังมีเครื่องหรือวัตถุอยู่ ย้ายหรือลบก่อน');else mut(()=>WALL.add(r))}
+ else if(k==='wt'){const t=await askText('ข้อความบนกำแพง',WTXT);if(t!==null&&t.trim())mut(()=>WTXT=t.trim())}
+ else if(k==='lab')mut(()=>LABR=r);
+ else if(k==='del'){const n=(D.filter(x=>x.r===r).length+FX.filter(f=>f.r===r).length);if(n&&!await ask('แถว '+r+' มี '+n+' รายการ จะถูกลบไปด้วย ต้องการลบหรือไม่?'))return;mut(()=>{delete HA[r];D=D.filter(x=>x.r!==r);FX=FX.filter(f=>f.r!==r);WALL.delete(r);shiftRows(r+1,-1)})}}
+/* data table */
+const KS=['r','c','a','mdl','st','mc','no'];
+function tbl(){if($('#tm').hidden)return;const q=nz($('#tq').value);
+ const L=[...D].sort((a,b)=>a.r-b.r||a.c-b.c).filter(x=>!q||nz([x.a,x.mdl,x.st,x.mc].join(' ')).includes(q));
+ $('#tb2').innerHTML=L.map(x=>`<tr data-a="${esc(x.a)}">`+KS.map(k=>`<td><input data-k="${k}"${k==='r'||k==='c'?' type="number"':''} value="${esc(x[k])}" class="k${k}"></td>`).join('')+'<td><button class="b dg" data-del>ลบ</button></td></tr>').join('');
+ $('#tcount').textContent=L.length+' / '+D.length+' เครื่อง'}
+function openTm(){$('#tm').hidden=false;tbl()}function closeTm(){$('#tm').hidden=true}
+function addRow(){const mr=Math.max(1,...D.map(x=>x.r));let r=mr,c;for(;;r++){if(WALL.has(r))continue;c=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,17,18,19,20,21,22,23,24,25,26,27,28,29,30].find(c=>!D.some(x=>x.r===r&&x.c===c));if(c)break}
+ let n=D.length+1,a;do a='NEW-'+String(n++).padStart(3,'0');while(D.some(x=>x.a===a));
+ mut(()=>D.push({r,c,a,mdl:'',st:'',mc:a,no:''}));$('#tq').value='';tbl();const s=$('.ts');s.scrollTop=s.scrollHeight}
+$('#tb2').onchange=e=>{const i=e.target,tr=i.closest('tr'),k=i.dataset.k;if(!k)return;const x=D.find(y=>y.a===tr.dataset.a);if(!x)return;let v=i.value.trim();
+ if(k==='a'){v=v.toUpperCase().replace(/\s+/g,'');if(!v||D.some(y=>y!==x&&y.a===v)){say('Asset ว่างหรือซ้ำกับเครื่องอื่น');i.value=x.a;return}mut(()=>{if(Z.m[x.a]){Z.m[v]=Z.m[x.a];delete Z.m[x.a]}x.a=v});tr.dataset.a=v;i.value=v;return}
+ if(k==='r'||k==='c'){const r=k==='r'?+v:x.r,c=k==='c'?+v:x.c,er=chkPos(r,c);if(er||D.some(y=>y!==x&&y.r===r&&y.c===c)){say(er||'ตำแหน่งนี้มีเครื่องอยู่แล้ว');i.value=x[k];return}mut(()=>{x.r=r;x.c=c});return}
+ mut(()=>x[k]=v)};
+$('#tb2').onclick=async e=>{if(!e.target.dataset.del)return;const tr=e.target.closest('tr'),x=D.find(y=>y.a===tr.dataset.a);if(x&&await ask('ลบเครื่อง '+x.a+'?')){mut(()=>{D=D.filter(y=>y!==x)});tbl()}};
+/* export / import */
+const dl=(n,t,m)=>{if(DLNS){DLNS.save({filename:n,data:t}).catch(e=>{if(!/cancel|declin|abort/i.test(String(e&&(e.code||e.message))))say('ดาวน์โหลดไม่สำเร็จ: '+(e&&e.message||e))});return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+const q2=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+function exCsv(){dl('EQAA_machines.csv','\ufeffrow,col,asset,model,station,name,no,aa,owner1,owner2\n'+[...D].sort((a,b)=>a.r-b.r||a.c-b.c).map(x=>[x.r,x.c,x.a,x.mdl,x.st,x.mc,x.no,x.aa,ownL(zOf(x.a),'A').filter(Boolean).join(' / '),ownL(zOf(x.a),'B').filter(Boolean).join(' / ')].map(q2).join(',')).join('\n'),'text/csv')}
+function exJson(){dl('EQAA_layout.json',JSON.stringify(state(),null,1),'application/json')}
+function saveHtml(){const seed=JSON.stringify({ver:Date.now(),D,WALL:[...WALL],LABR,WTXT,FX,HA,Z}).replace(/</g,'\\u003c');
+ dl('EQAA_Layout_Demo.html','<!DOCTYPE html>\n'+document.documentElement.outerHTML.replace(/(<script id="seed" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+seed+b),'text/html')}
+function parseCsv(t){t=t.replace(/^\ufeff/,'');const R=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';R.push(row);row=[]}else f+=ch}if(f||row.length){row.push(f);R.push(row)}return R.filter(r=>r.some(x=>x.trim()))}
+async function imp(file){if(!file)return;const t=await file.text();
+ try{if(/\.json$/i.test(file.name)){const o=JSON.parse(t),L=Array.isArray(o)?o:o.D;if(!Array.isArray(L))throw 0;
+   if(!await ask('แทนที่ข้อมูลและ layout ปัจจุบันด้วยไฟล์นี้ ('+L.length+' เครื่อง)?'))return;
+   mut(()=>apply({D:L,WALL:Array.isArray(o.WALL)?o.WALL:[...WALL],LABR:o.LABR??LABR,WTXT:o.WTXT||WTXT,FX:Array.isArray(o.FX)?o.FX:FX}))}
+  else{const R=parseCsv(t),H=R[0].map(s=>s.trim().toLowerCase()),ix=n=>H.indexOf(n);if(ix('asset')<0||ix('row')<0||ix('col')<0)throw 0;
+   const L=[],seenA=new Set(),seenP=new Set();let bad=0;
+   R.slice(1).forEach(z=>{const g=n=>ix(n)<0?'':(z[ix(n)]||'').trim(),a=g('asset').toUpperCase().replace(/\s+/g,''),r=+g('row'),c=+g('col'),p=r+'|'+c;
+    if(!a||chkPos(r,c)||seenA.has(a)||seenP.has(p)){bad++;return}seenA.add(a);seenP.add(p);L.push({r,c,a,mdl:g('model'),st:g('station'),mc:g('name')||g('model')||a,no:g('no')})});
+   if(!await ask('นำเข้า '+L.length+' เครื่อง (ข้าม '+bad+' แถวที่ผิดพลาด/ซ้ำ) และแทนที่ข้อมูลปัจจุบัน? (layout กำแพงคงเดิม)'))return;
+   mut(()=>{D=L})}tbl()}catch(e){say('อ่านไฟล์ไม่ได้ — ต้องเป็น .json ที่ส่งออกจากหน้านี้ หรือ .csv ที่มีหัวคอลัมน์ row,col,asset,model,station,name,no')}}
+async function setEdit(on){if(on&&PENDING)return say('กำลังเชื่อมต่อระบบกลาง รอสักครู่แล้วกดอีกครั้ง');if(on&&!EMP){const ok=await login();if(!ok)return}{const rp=ROSTER.find(q=>q.id.toUpperCase()===EMP);$('#empl').textContent=EMP?'ผู้แก้ไข: '+(rp?rp.n+' ('+EMP+')':'รหัส '+EMP):''}hideDetail();EDIT=on;if(!on){ZMODE=false;$('#zp').hidden=true;document.body.classList.remove('zm');$('#zBtn').classList.remove('on')}document.body.classList.toggle('ed',on);$('#g').classList.toggle('ed',on);$('#tb').hidden=!on;$('#bn').hidden=!on;$('#edBtn').textContent=on?'✅ ออกจากโหมดแก้ไข':'✏️ โหมดแก้ไข';if(!on){$('#pn').hidden=true;$('#pf').hidden=true;FEd=null;FSEL=null;ED=null;SEL=null;closeTm();closeMenu()}render()}
+HA=clone(SEED.HA||{});Z=clone(SEED.Z||{zones:[],m:{}});ensureIds();loadState();
+$('#edBtn').onclick=()=>setEdit(!EDIT);$('#un').onclick=undo;$('#un').disabled=true;
+$('#psave').onclick=savePn;$('#pcl').onclick=closePn;$('#pdel').onclick=delPn;
+function opts(sel,list,ph,cur,addTxt){const L=[...new Set(list.filter(Boolean).concat(cur?[cur]:[]))];sel.innerHTML=`<option value="">${ph}</option>`+L.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('')+(addTxt?`<option value="__new">${addTxt}</option>`:'')}
+function fillSel(v){const byM=(a,b)=>a.localeCompare(b,'en',{numeric:true});
+ opts($('#f_mdl'),D.map(y=>y.mdl).sort(byM),'— เลือกรุ่น —',v.mdl,'+ เพิ่มรุ่นใหม่…');
+ opts($('#f_st'),D.map(y=>y.st).sort(byM),'— เลือก Station —',v.st,'+ เพิ่ม Station ใหม่…');
+ const nos=Array.from({length:100},(_,i)=>String(i).padStart(2,'0')),ex=D.map(y=>y.no).filter(n=>n&&!nos.includes(n));
+ opts($('#f_no'),nos.concat([...new Set(ex)].sort(byM)),'ไม่มีเลข',v.no,'+ เลขอื่น…');$('#f_no').options[0].value=''}
+function mcUpd(){['#f_mdl','#f_st','#f_no'].forEach(i=>{const v=$(i).value;if(v!=='__new')$(i).dataset.prev=v});const t=au();$('#f_mc').value=t;$('#f_mcv').textContent=t||'–'}
+['#f_mdl','#f_st','#f_no'].forEach(id=>$(id).addEventListener('change',async e=>{const sel=e.target;if(sel.value==='__new'){const lab={'#f_mdl':'ชื่อรุ่นใหม่ (เช่น 800G DR8)','#f_st':'ชื่อ Station ใหม่ (เช่น TX AA)','#f_no':'เลขเครื่อง'}[id];
+  const prev=sel.dataset.prev||'';const t=((await askText(lab,''))||'').trim();if(!t){sel.value=prev;mcUpd();return}
+  if(![...sel.options].some(o=>o.value===t)){const o=document.createElement('option');o.value=t;o.textContent=t;sel.insertBefore(o,sel.lastElementChild)}sel.value=t}
+ sel.dataset.prev=sel.value;mcUpd()}));
+$('#tmBtn').onclick=openTm;$('#tmx').onclick=closeTm;$('#tq').oninput=tbl;$('#tadd').onclick=addRow;
+$('#exJ').onclick=exJson;$('#exC').onclick=exCsv;$('#saveH').onclick=saveHtml;
+$('#imp').onchange=e=>{imp(e.target.files[0]);e.target.value=''};
+$('#rst').onclick=async()=>{if(await ask('คืนค่าเป็นข้อมูลและ layout ตอนเปิดไฟล์นี้? (เลิกทำได้ด้วยปุ่มเลิกทำ)'))mut(()=>apply(SEED))};
+document.addEventListener('click',closeMenu);
+document.addEventListener('keydown',e=>{if(!EDIT)return;if(e.key==='Escape'){closePn();closeFx();closeTm();closeMenu()}
+ if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo()}});
+$('#fsave').onclick=saveFx;$('#fcl').onclick=closeFx;$('#fdel').onclick=delFx;
+$('#g_k').onchange=()=>{if(FEd&&$('#g_t').value.trim()===(DT[FEd.lk]||'')){FEd.lk=$('#g_k').value;$('#g_t').value=DT[FEd.lk]||''}else if(FEd)FEd.lk=$('#g_k').value};
+
+/* ===== FIXTURES: ทางเดิน เสา โต๊ะ ประตู ป้าย ===== */
+const FK={aisle:['ทางเดิน','🛣'],pillar:['เสา','🏛'],table:['โต๊ะ','🪑'],door:['ประตู','🚪'],note:['ป้ายข้อความ','🔤']},DT={aisle:'',pillar:'',table:'โต๊ะ',door:'ประตู',note:'ข้อความ'},DW={aisle:1,pillar:1,table:2,door:2,note:2};
+const fxAt=(r,c,ex)=>FX.find(f=>f!==ex&&f.r===r&&c>=f.c&&c<f.c+(f.w||1));
+const fxHtml=f=>`<div class="fx k-${f.k}${EDIT&&FSEL===f.id?' sel':''}" style="grid-column:span ${f.w||1}" data-fx="${f.id}" data-r="${f.r}" data-c="${f.c}"${EDIT&&!COARSE?' draggable="true"':''} title="${esc((FK[f.k]||['?'])[0])}"><span>${esc(f.t||'')}</span></div>`;
+const chkFx=(r,c,w,ex,kk)=>{if((kk||(ex&&ex.k))!=='pillar')for(let i=0;i<(w||1);i++)if(haBlk(r,c+i))return 'แถวนี้เป็นทางเดินแนวนอน วางไม่ได้';if(!(Number.isInteger(r)&&r>=1)||!((c>=1&&c<=14)||(c>=17&&c<=40)))return 'ตำแหน่งไม่ถูกต้อง: แถวต้อง ≥ 1 และคอลัมน์ 1–14 (ซ้าย) หรือ 17 ขึ้นไป (ขวา)';if(WALL.has(r))return 'แถวนี้เป็นกำแพง วางวัตถุไม่ได้';if(!Number.isInteger(w)||w<1)return 'ความกว้างต้องเป็นจำนวนเต็ม ≥ 1';if(c+w-1>(c<=14?14:40))return 'ความกว้างเกินขอบฝั่งนี้ (ซ้ายถึงคอลัมน์ 14, ขวาถึงคอลัมน์ 40)';for(let i=0;i<w;i++){if(D.some(x=>x.r===r&&x.c===c+i))return 'ชนกับเครื่องที่คอลัมน์ '+(c+i);if(fxAt(r,c+i,ex))return 'ชนกับวัตถุอื่นที่คอลัมน์ '+(c+i)}return ''};
+function showMenu(e){const m=$('#rm');m.hidden=false;const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(e.clientX,innerWidth-w-8))+'px';m.style.top=Math.max(8,Math.min(e.clientY,innerHeight-h-8))+'px'}
+
+const IC={
+ m:'<svg viewBox="0 0 24 24"><rect x="3" y="2.5" width="18" height="19" rx="3" fill="#fff" stroke="#9fb0b8"/><path d="M3 5.5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3V7H3z" fill="#05538D"/><rect x="3" y="17" width="18" height="4.5" rx="1.5" fill="#64748b"/><text x="12" y="14.6" font-size="7" font-weight="700" text-anchor="middle" fill="#1f2a37" font-family="Sarabun,sans-serif">#01</text></svg>',
+ aisle:'<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2.5" fill="#86d97a"/><path d="M4 12h16" stroke="#fff" stroke-width="1.6" stroke-dasharray="2.6 2"/><path d="M16.5 9.5 19 12l-2.5 2.5" stroke="#2f6b25" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ pillar:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" fill="#a3aeb7" stroke="#7b8791"/><rect x="7" y="7" width="10" height="10" rx="1.5" fill="#4b5660"/><path d="M7 7l10 10M17 7 7 17" stroke="#6b7680" stroke-width=".8"/></svg>',
+ table:'<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="9" rx="1.5" fill="#dcab6b" stroke="#9a6a2a"/><path d="M2.5 9h19M2.5 12h19" stroke="#c38a45" stroke-width=".8"/><path d="M5 15v4.5M19 15v4.5" stroke="#9a6a2a" stroke-width="2" stroke-linecap="round"/></svg>',
+ door:'<svg viewBox="0 0 24 24"><path d="M3 20.5h18" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/><path d="M5 20.5V5.5a1.5 1.5 0 0 1 1.5-1.5H12v16.5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/><path d="M12 4.2a16.3 16.3 0 0 1 8.3 16.3" fill="none" stroke="#3b82f6" stroke-width="1.2" stroke-dasharray="2 1.6"/><circle cx="10.2" cy="12.5" r=".9" fill="#1d4ed8"/></svg>',
+ note:'<svg viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h10.3l4.7 6.5-4.7 6.5H5.5a2 2 0 0 1-2-2z" fill="#fff" stroke="#64748b" stroke-width="1.4" stroke-dasharray="2.4 1.4"/><path d="M6.5 10h7M6.5 13.5h5" stroke="#475569" stroke-width="1.5" stroke-linecap="round"/></svg>',
+ up:'<svg viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="7" rx="1.5" fill="#e2e8f0" stroke="#94a3b8"/><rect x="3" y="4" width="18" height="6" rx="1.5" fill="#dbeafe" stroke="#3b82f6" stroke-dasharray="2 1.5"/><path d="M12 5.5v3M10.5 7h3" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/></svg>',
+ dn:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5" fill="#e2e8f0" stroke="#94a3b8"/><rect x="3" y="14" width="18" height="6" rx="1.5" fill="#dbeafe" stroke="#3b82f6" stroke-dasharray="2 1.5"/><path d="M12 15.5v3M10.5 17h3" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/></svg>',
+ wall:'<svg viewBox="0 0 24 24"><defs><pattern id="hw" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="4" fill="#6fd0dd"/><rect x="2" width="2" height="4" fill="#a9e6ee"/></pattern></defs><rect x="2" y="8" width="20" height="8" rx="2" fill="url(#hw)" stroke="#0e8a9b"/></svg>',
+ unwall:'<svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="2" fill="#fff" stroke="#94a3b8" stroke-dasharray="2 1.5"/><rect x="5" y="9.8" width="4" height="4.4" rx="1" fill="#05538D"/><rect x="10" y="9.8" width="4" height="4.4" rx="1" fill="#148790"/><rect x="15" y="9.8" width="4" height="4.4" rx="1" fill="#05538D"/></svg>',
+ wt:'<svg viewBox="0 0 24 24"><rect x="2" y="13" width="20" height="7" rx="2" fill="#bdeef4" stroke="#0e8a9b"/><path d="M14.5 4.5l3 3L10 15H7v-3z" fill="#fef3c7" stroke="#b45309" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+ hB:'<svg viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" rx="1.5" fill="#86d97a"/><path d="M3.5 12h17" stroke="#fff" stroke-width="1.3" stroke-dasharray="2 1.5"/></svg>',
+ hL:'<svg viewBox="0 0 24 24"><rect x="2" y="9" width="9" height="6" rx="1.5" fill="#86d97a"/><path d="M3.5 12h6" stroke="#fff" stroke-width="1.3" stroke-dasharray="2 1.5"/><rect x="11.3" y="4" width="1.4" height="16" fill="#5fae52"/><rect x="13" y="9" width="9" height="6" rx="1.5" fill="#fff" stroke="#cbd5e1"/></svg>',
+ hR:'<svg viewBox="0 0 24 24"><rect x="2" y="9" width="9" height="6" rx="1.5" fill="#fff" stroke="#cbd5e1"/><rect x="11.3" y="4" width="1.4" height="16" fill="#5fae52"/><rect x="13" y="9" width="9" height="6" rx="1.5" fill="#86d97a"/><path d="M14.5 12h6" stroke="#fff" stroke-width="1.3" stroke-dasharray="2 1.5"/></svg>',
+ h0:'<svg viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" rx="1.5" fill="#c7e9c0"/><path d="M8 7l8 10M16 7 8 17" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/></svg>',
+ lab:'<svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="20" rx="1.5" fill="#86d97a"/><rect x="6" y="9" width="12" height="6" rx="1.5" fill="#a6e69a" stroke="#2f6b25"/><path d="M8.5 12h7" stroke="#2f6b25" stroke-width="1.4" stroke-linecap="round"/></svg>',
+ del:'<svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5" stroke-linejoin="round"/><path d="M10.3 10.5v6M13.7 10.5v6" stroke="#b91c1c" stroke-width="1.4" stroke-linecap="round"/></svg>'};
+const mi=(k,ic,t,cls)=>`<button data-k="${k}"${cls?` class="${cls}"`:''}><i class="mi">${IC[ic]}</i><span>${t}</span></button>`;
+function chooser(r,c,e){e.stopPropagation();const m=$('#rm');
+ m.innerHTML=`<b>เพิ่มที่แถว ${r} · คอลัมน์ ${c}</b>`+mi('m','m','เครื่องจักร')+Object.keys(FK).map(k=>mi(k,k,FK[k][0])).join('');
+ showMenu(e);m.onclick=ev=>{const bt=ev.target.closest('button'),k=bt&&bt.dataset.k;if(!k)return;closeMenu();k==='m'?openPn(null,r,c):addFx(k,r,c)}}
+function addFx(k,r,c){let w=DW[k];while(w>1&&chkFx(r,c,w,null,k))w--;const e=chkFx(r,c,w,null,k);if(e)return say(e);
+ const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),k,r,c,w,t:DT[k]};mut(()=>FX.push(f));openFx(f)}
+function moveFx(id,r,c){const f=FX.find(x=>x.id===id);if(!f||(f.r===r&&f.c===c))return;const e=chkFx(r,c,f.w||1,f);if(e)return say(e);mut(()=>{f.r=r;f.c=c})}
+function openFx(f){if(!f)return;closeMenu();$('#pn').hidden=true;ED=null;SEL=null;FEd={f,lk:f.k};FSEL=f.id;
+ $('#g_k').value=f.k;$('#g_t').value=f.t||'';$('#g_r').value=f.r;$('#g_c').value=f.c;$('#g_w').value=f.w||1;$('#pf').hidden=false;render()}
+function closeFx(){$('#pf').hidden=true;FEd=null;FSEL=null;if(EDIT)render()}
+function saveFx(){const f=FEd.f,r=+$('#g_r').value,c=+$('#g_c').value,w=+$('#g_w').value,e=chkFx(r,c,w,f,$('#g_k').value);if(e)return say(e);
+ mut(()=>Object.assign(f,{k:$('#g_k').value,t:$('#g_t').value.trim(),r,c,w}));closeFx()}
+async function delFx(){const f=FEd.f;if(!await ask('ลบ'+FK[f.k][0]+'นี้?'))return;mut(()=>{FX=FX.filter(x=>x!==f)});closeFx()}
+
+
+
+let PZ=null;
+function zbUpd(){const id=$('#f_zone').value,z=Z.zones.find(q=>q.id===id)||(PZ&&PZ.id===id?PZ:null),on=!!z;
+ $('#f_zb').classList.toggle('off',!on);['#f_la','#f_lb'].forEach(i=>$(i).disabled=!on);
+ $('#f_la').value=on?(z.lead.A||''):'';$('#f_lb').value=on?(z.lead.B||''):'';$('#f_zc').style.background=on?z.color:'#cbd5e1';
+ const n=on?Object.values(Z.m).filter(v=>v===id).length:0;$('#f_zn').textContent=on?`${z.name} · แก้แล้วมีผลทั้งโซน (${n} เครื่อง)`:'เลือกโซนก่อน'}
+$('#f_zone').addEventListener('change',async e=>{const sel=e.target;if(sel.value==='__new'){const nmz=((await askText('ชื่อโซนใหม่',''))||'').trim();
+  if(!nmz){sel.value=sel.dataset.prev||'';zbUpd();return}
+  PZ={id:'z'+Date.now().toString(36),name:nmz,color:ZCOL[Z.zones.length%ZCOL.length],lead:{}};const o=document.createElement('option');o.value=PZ.id;o.textContent=nmz;sel.insertBefore(o,sel.lastElementChild);sel.value=PZ.id}
+ sel.dataset.prev=sel.value;zbUpd();if(ED){const cur=[$('#f_o1').value,$('#f_o2').value];fillOwn(Object.assign({},ED.x||{},{own:cur.map(v=>v==='__new'?'':v)}),sel.value)}});
+
+const ownL=(z,k)=>{const v=((z&&z.own)||{})[k];return Array.isArray(v)?v.slice(0,2):v?[v]:[]};
+/* รายชื่อพนักงานแยกกะ (อัปเดต 9 ธ.ค.) */
+const ROSTER=[];
+const rosterOf=k=>ROSTER.filter(p=>p.s===k).sort((a,b)=>(a.p==='Saraburi'?0:1)-(b.p==='Saraburi'?0:1)||a.n.localeCompare(b.n));
+const rval=p=>p.id+' · '+p.n,rlab=p=>p.id+' · '+p.n+(p.p!=='Saraburi'?' ('+p.p+')':'');
+function ed1(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function acFind(q,k){q=(q||'').trim();if(!q)return rosterOf(k).concat(rosterOf('New'));const Q=q.toUpperCase().split(' · ')[0],ql=q.toLowerCase();
+ return rosterOf(k).concat(rosterOf('New')).map(p=>{const id=p.id.toUpperCase();let sc=id===Q?0:id.startsWith(Q)?1:id.includes(Q)?2:p.n.toLowerCase().includes(ql)?3:(Q.length>=4&&ed1(Q,id.slice(0,Q.length))<=1)||(Q.length>=5&&ed1(Q,id)<=2)?4:9;return {p,sc}}).filter(o=>o.sc<9).filter((o,_,A)=>o.sc<4||!A.some(x=>x.sc<4)).sort((a,b)=>a.sc-b.sc||a.p.id.localeCompare(b.p.id)).map(o=>o.p)}
+let ACB=null;
+function acBind(inp,k){inp.setAttribute('autocomplete','off');inp.removeAttribute('list');inp.placeholder='พิมพ์รหัสพนักงาน';
+ const show=()=>{if(!inp.value.trim()||/ · /.test(inp.value)){if(ACB)ACB.hidden=true;return}const L=acFind(inp.value,k).slice(0,8);if(!ACB){ACB=document.createElement('div');ACB.id='acb';document.body.appendChild(ACB)}
+  if(!L.length){ACB.innerHTML='<div class="acn">ไม่พบรหัสนี้ในรายชื่อกะ '+k+'</div>'}else ACB.innerHTML=L.map((p,i)=>`<button type="button" data-v="${esc(rval(p))}"${i===0?' class="on"':''}><b>${esc(p.id)}</b> · ${esc(p.n)}<span>${p.s==='New'?'พนักงานใหม่':'กะ '+p.s}${p.p!=='Saraburi'?' · '+esc(p.p):''}</span></button>`).join('');
+  const r=inp.getBoundingClientRect();ACB.style.left=r.left+'px';ACB.style.top=(r.bottom+2)+'px';ACB.style.width=Math.max(r.width,260)+'px';ACB.hidden=false;ACB._inp=inp;
+  ACB.querySelectorAll('[data-v]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();pick(b.dataset.v)})};
+ const pick=v=>{inp.value=v;if(ACB)ACB.hidden=true;inp.dispatchEvent(new Event('change',{bubbles:true}))};
+ inp.addEventListener('focus',show);inp.addEventListener('input',show);
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&ACB&&!ACB.hidden){const b=ACB.querySelector('[data-v]');if(b){e.preventDefault();pick(b.dataset.v)}}if(e.key==='Escape'&&ACB)ACB.hidden=true});
+ inp.addEventListener('blur',()=>{setTimeout(()=>{if(ACB&&ACB._inp===inp)ACB.hidden=true},150);const Q=inp.value.trim().toUpperCase(),ex=ROSTER.find(p=>p.id.toUpperCase()===Q);if(ex&&inp.value!==rval(ex)){inp.value=rval(ex);inp.dispatchEvent(new Event('change',{bubbles:true}))}})}
+window.addEventListener('scroll',()=>{if(ACB&&!ACB.hidden&&ACB._inp){const r=ACB._inp.getBoundingClientRect();ACB.style.top=(r.bottom+2)+'px';ACB.style.left=r.left+'px'}},true);
+/* รายชื่อคนแยกตามกะ: มาจากหัวหน้าโซนของกะนั้น + ผู้รับผิดชอบเครื่องที่เคยใส่ในกะนั้น */
+function peopleOf(k){const i=SHIFTS.indexOf(k),S=new Set();Z.zones.forEach(z=>{const n=(z.lead||{})[k];if(n)S.add(n)});D.forEach(x=>{const n=(x.own||[])[i];if(n)S.add(n)});return [...S].sort((a,b)=>a.localeCompare(b,'th'))}
+function fillDl(){SHIFTS.forEach(k=>{const d=$('#dl_o'+k);if(!d)return;const R=rosterOf(k).concat(rosterOf('New')),rn=new Set(R.map(p=>p.n));d.innerHTML=R.map(p=>`<option value="${esc(p.n)}">${esc(rlab(p))}</option>`).join('')+peopleOf(k).filter(n=>!rn.has(n)).map(n=>`<option value="${esc(n)}">`).join('')})}
+function fillOwn(v,zid){const z=Z.zones.find(q=>q.id===(zid===undefined?Z.m[v.a]:zid));
+ SHIFTS.forEach((k,i)=>{const sel=$('#f_o'+(i+1)),cur=(v.own||[])[i]||'',L=peopleOf(k),lead=z&&(z.lead||{})[k];if(cur&&!L.includes(cur))L.push(cur);
+  const RS=rosterOf(k),RN=rosterOf('New'),rn=new Set(RS.concat(RN).map(rval)),EX=L.filter(n=>!rn.has(n)),op=(v,t)=>`<option value="${esc(v)}">${esc(t)}${v===lead?' (หัวหน้าโซน)':''}</option>`;
+  sel.innerHTML=`<option value="">— ไม่ระบุ —</option><optgroup label="กะ ${k}">${RS.slice().sort((a,b)=>a.id.localeCompare(b.id)).map(p=>op(rval(p),rlab(p))).join('')}</optgroup>${RN.length?`<optgroup label="พนักงานใหม่ (ยังไม่มีกะ)">${RN.map(p=>op(rval(p),rlab(p))).join('')}</optgroup>`:''}${EX.length?`<optgroup label="ชื่อที่เพิ่มเอง">${EX.map(n=>op(n,n)).join('')}</optgroup>`:''}<option value="__new">+ เพิ่มชื่อในกะ ${k}…</option>`;
+  sel.value=cur;sel.dataset.prev=cur;sel.dataset.k=k});fillDl()}
+['#f_o1','#f_o2'].forEach(id=>$(id).addEventListener('change',async e=>{const sel=e.target;if(sel.value!=='__new'){sel.dataset.prev=sel.value;return}
+ const t=((await askText('ชื่อคนในกะ '+sel.dataset.k,''))||'').trim();if(!t){sel.value=sel.dataset.prev||'';return}
+ if(![...sel.options].some(o=>o.value===t)){const o=document.createElement('option');o.value=t;o.textContent=t;sel.insertBefore(o,sel.lastElementChild)}sel.value=t;sel.dataset.prev=t}));
+acBind($('#f_la'),'A');acBind($('#f_lb'),'B');
+
+/* ===== ซูมแผนผัง ===== */
+let ZOOM=1;try{ZOOM=+localStorage.getItem('eqaa_zoom')||1}catch(e){}
+function setZoom(z,cx){const w=$('#wrp'),g=$('#g');z=Math.max(.4,Math.min(2.5,Math.round(z*100)/100));const old=ZOOM;
+ const fx=cx!==undefined?cx:w.clientWidth/2,ox=(w.scrollLeft+fx)/old,r=w.getBoundingClientRect(),oy=window.scrollY+(r.top<0?innerHeight/2:0);
+ ZOOM=z;g.style.zoom=z;$('#zmVal').textContent=Math.round(z*100)+'%';w.scrollLeft=ox*z-fx;try{localStorage.setItem('eqaa_zoom',z)}catch(e){}}
+function zoomFit(){const w=$('#wrp'),g=$('#g');const nat=g.scrollWidth/ (ZOOM||1)||g.offsetWidth;setZoom((w.clientWidth-34)/(parseFloat(g.style.minWidth)||nat))}
+(function(){const w=$('#wrp');
+ $('#zmIn').onclick=()=>setZoom(ZOOM*1.2);$('#zmOut').onclick=()=>setZoom(ZOOM/1.2);$('#zmVal').onclick=()=>setZoom(1);$('#zmFit').onclick=zoomFit;
+ w.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();const r=w.getBoundingClientRect();setZoom(ZOOM*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left)},{passive:false});
+ let P=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ w.addEventListener('touchstart',e=>{if(e.touches.length===2){const r=w.getBoundingClientRect();P={d:dist(e.touches),z:ZOOM,cx:(e.touches[0].clientX+e.touches[1].clientX)/2-r.left}}},{passive:true});
+ w.addEventListener('touchmove',e=>{if(P&&e.touches.length===2){e.preventDefault();setZoom(P.z*dist(e.touches)/P.d,P.cx)}},{passive:false});
+ w.addEventListener('touchend',e=>{if(e.touches.length<2)P=null});
+ ['gesturestart','gesturechange'].forEach(t=>w.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+ setTimeout(()=>setZoom(ZOOM),0)})();
+/* ===== กดค้างแล้วลาก (จอสัมผัส) ===== */
+const COARSE=(()=>{try{return matchMedia('(pointer: coarse)').matches||('ontouchstart' in window)}catch(e){return false}})();
+let TD=null,DRAGEND=0,ASR=0;
+function tdTarget(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest('#g .c,#g .slot,#g .fx')}
+function tdHi(t){document.querySelectorAll('.tov').forEach(e=>e.classList.remove('tov'));if(t&&t!==TD.el)t.classList.add('tov')}
+function tdStart(){if(!TD)return;TD.on=true;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+ const r=TD.el.getBoundingClientRect(),g=TD.el.cloneNode(true);g.classList.add('dghost');g.classList.remove('found','sel','tov');g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.left=TD.x+'px';g.style.top=TD.y+'px';document.body.appendChild(g);TD.g=g;TD.el.classList.add('dsrc');
+ const loop=()=>{if(!TD||!TD.on)return;const m=50,vy=TD.y<m?-14:TD.y>innerHeight-m?14:0,w=document.querySelector('.wrap'),wr=w.getBoundingClientRect(),vx=TD.x<wr.left+m?-14:TD.x>wr.right-m?14:0;
+  if(vy)window.scrollBy(0,vy);if(vx)w.scrollLeft+=vx;if(vx||vy)tdHi(tdTarget(TD.x,TD.y));ASR=requestAnimationFrame(loop)};ASR=requestAnimationFrame(loop)}
+function tdEnd(drop){if(!TD)return;clearTimeout(TD.tm);cancelAnimationFrame(ASR);const d=TD;TD=null;if(!d.on)return;
+ DRAGEND=Date.now();d.g&&d.g.remove();d.el.classList.remove('dsrc');tdHi(null);if(!drop)return;
+ const t=tdTarget(d.x,d.y);if(!t||t===d.el)return;const r=+t.dataset.r,c=+t.dataset.c;
+ if(d.el.classList.contains('fx')){moveFx(d.el.dataset.fx,r,c);return}
+ const x=D.find(y=>y.r===+d.el.dataset.r&&y.c===+d.el.dataset.c);if(!x)return;
+ if(t.classList.contains('fx'))return say('ช่องนี้มีวัตถุอยู่ ย้ายวัตถุออกก่อน');place(x,r,c)}
+(function(){const g=$('#g');
+ g.addEventListener('touchstart',e=>{if(!EDIT||ZMODE||e.touches.length>1){tdEnd(false);return}const el=e.target.closest('.c,.fx');if(!el)return;const t=e.touches[0];
+  TD={el,x0:t.clientX,y0:t.clientY,x:t.clientX,y:t.clientY,on:false};TD.tm=setTimeout(tdStart,380)},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!TD)return;const t=e.touches[0];TD.x=t.clientX;TD.y=t.clientY;
+  if(!TD.on){if(Math.hypot(TD.x-TD.x0,TD.y-TD.y0)>10){clearTimeout(TD.tm);TD=null}return}
+  e.preventDefault();TD.g.style.left=TD.x+'px';TD.g.style.top=TD.y+'px';tdHi(tdTarget(TD.x,TD.y))},{passive:false});
+ document.addEventListener('touchend',e=>{if(TD&&TD.on)e.preventDefault();tdEnd(true)},{passive:false});
+ document.addEventListener('touchcancel',()=>tdEnd(false));
+ g.addEventListener('contextmenu',e=>{if(EDIT&&e.target.closest('.c,.fx'))e.preventDefault()});})();
+setEdit(false);
+try{LOCALLOG=JSON.parse(localStorage.getItem('eqaa_log')||'[]')}catch(e){}
+$('#zBtn').onclick=()=>{const h=!$('#zp').hidden;$('#zp').hidden=h;$('#zBtn').classList.toggle('on',!h);if(!h)zpanel();else{ZMODE=false;document.body.classList.remove('zm');render()}};
+$('#lgBtn').onclick=()=>{$('#lgm').hidden=false;logTbl()};$('#lgx').onclick=()=>$('#lgm').hidden=true;$('#lgq').oninput=logTbl;
+$('#shz').onchange=render;$('#dmb').onclick=e=>{if(e.target.id==='dmb')hideDetail()};document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideDetail();$('#lgm').hidden=true}});
+syncLine();setRole();initCloud();$('#lout').onclick=logout;
+
+$('#go').onclick=find;$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')find()});$('#clr').onclick=()=>{$('#q').value='';FOUND=null;$('#res').innerHTML='';render();$('#q').focus()};
+$('#mdl').onchange=render;$('#side').onchange=render;render();
+if(location.hash.length>3){$('#q').value=decodeURIComponent(location.hash.slice(1));find()}
+</script><script>
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body></html>
