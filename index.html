@@ -20,7 +20,12 @@ main{padding:20px 28px}.card{background:#fff;border:1px solid var(--line);border
 .frow button{font:inherit;font-size:16px;font-weight:600;padding:0 22px;border:0;border-radius:6px;background:var(--navy);color:#fff;cursor:pointer}.frow button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 #res{margin-top:12px}.hit{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:#FFF6E5;border:1px solid #f5a623;border-radius:6px;padding:12px 16px}.hit .big{font-size:22px;font-weight:700}.hit .where{font-size:16px}.hit .where b{color:#c2410c}
 .miss{background:#fdecea;border:1px solid #e07a5f;border-radius:6px;padding:10px 14px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chips button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:3px 10px;cursor:pointer}
-.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}.top h2{margin:0;font-size:17px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}.top h2{margin:0;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.top h2 .maps{font-size:15px;font-weight:700;padding:4px 8px;border:2px solid var(--navy);color:var(--navy)}
+.top .fsm{flex:1 1 360px;max-width:620px;align-self:center}
+.top .fsm input{font-size:16px;padding:8px 12px;height:42px}
+.top .fsm button{padding:0 16px;height:42px;font-size:15px}
+#res:not(:empty){margin:4px 0 12px}
 select{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:#fff}
 .wrap{overflow-x:auto;background:#f7fafb;background-image:radial-gradient(#dfe7ea 1px,transparent 1px);background-size:14px 14px;border:1px solid var(--line);border-radius:8px;padding:16px}
 .grid{display:grid;grid-template-columns:repeat(14,minmax(42px,1fr)) 28px repeat(14,minmax(42px,1fr));gap:5px;min-width:1320px}
@@ -64,7 +69,9 @@ body.ed .c{cursor:grab}.c.sel{outline:3px solid #7c3aed;z-index:3}.c.over{outlin
 .ts input{width:100%;font:inherit;font-size:13px;padding:4px 6px;border:1px solid transparent;border-radius:4px;background:transparent}.ts input:focus,.ts input:hover{border-color:#9db4bd;background:#fff}.ts .kr,.ts .kc,.ts .kno{width:62px}.ts .ka{min-width:130px}.ts .kmc,.ts .kmdl,.ts .kst{min-width:140px}
 
 .fx{min-height:34px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:12px;font-weight:700;text-align:center;overflow:hidden;position:relative;user-select:none}.fx span{position:relative;z-index:1;padding:0 4px;line-height:1.15}body.ed .fx{cursor:grab}.fx.sel{outline:3px solid #7c3aed;z-index:3}
-.k-aisle{background:linear-gradient(90deg,#86d97a,#a6e69a 50%,#86d97a);color:#2f6b25;border-radius:3px}.k-aisle::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed rgba(255,255,255,.85)}
+.k-aisle{background:linear-gradient(90deg,#86d97a,#a6e69a 50%,#86d97a);color:#2f6b25;border-radius:3px}
+.k-aisle.h{background:linear-gradient(180deg,#86d97a,#a6e69a 50%,#86d97a)}.k-aisle.h::after{left:0;right:0;top:50%;bottom:auto;border-left:0;border-top:2px dashed rgba(255,255,255,.85)}
+.k-aisle.jt{margin-top:-5px;border-top-left-radius:0;border-top-right-radius:0}.k-aisle.jb{margin-bottom:-5px;border-bottom-left-radius:0;border-bottom-right-radius:0}.k-aisle.jl{margin-left:-5px;border-top-left-radius:0;border-bottom-left-radius:0}.k-aisle.jr{margin-right:-5px;border-top-right-radius:0;border-bottom-right-radius:0}.k-aisle::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed rgba(255,255,255,.85)}
 .k-pillar{background:radial-gradient(circle,#4b5660 0 36%,#a3aeb7 38%);border:1px solid #7b8791;color:#fff}
 .k-table{background:repeating-linear-gradient(90deg,#dcab6b 0 10px,#d29c58 10px 20px);border:1px solid #9a6a2a;box-shadow:0 2px 0 #b98440;color:#4a2f0b}
 .k-door{background:#e3f0ff;border:2px dashed #3b82f6;color:#1d4ed8}
@@ -144,17 +151,13 @@ body.zm #g .c{cursor:cell;touch-action:none;-webkit-user-select:none;user-select
 </style></head><body>
 <header><h1>EQ AA · แผนผังเครื่อง</h1><span>โรงงานสระบุรี · ค้นหาเครื่องจากเลข Asset</span><div class="who"><span class="chip" id="role">กำลังตรวจสิทธิ์…</span></div><button class="edb" id="edBtn">✏️ โหมดแก้ไข</button></header>
 <main>
-<div class="card find">
- <label for="q"><b>ค้นหาเครื่องจากเลข Asset</b> <span class="note">พิมพ์เลข Asset ที่เด้งในระบบเรียกช่าง หรือพิมพ์แค่ตัวเลขท้าย เช่น 2500010</span></label>
- <div class="frow"><input id="q" placeholder="เลข Asset หรือ AA เช่น EQPTZ2500010, AA-05" autocomplete="off" spellcheck="false" autofocus><button id="go">ค้นหา</button><button id="clr" class="ghost">ล้าง</button></div>
- <div id="res"></div>
-</div>
 <div class="card">
- <div class="top"><div><h2>แผนผังเครื่อง</h2><div class="note">คลิกเครื่องเพื่อดูตำแหน่ง</div></div>
+ <div class="top"><div><h2>แผนผังเครื่อง <select id="mapS" class="maps" hidden title="เลือกแผนที่"></select></h2><div class="note">คลิกเครื่องเพื่อดูตำแหน่ง</div></div>
+  <div class="frow fsm"><input id="q" placeholder="ค้นหาเลข Asset หรือ AA เช่น 2500010, AA-05" autocomplete="off" spellcheck="false" autofocus><button id="go">ค้นหา</button><button id="clr" class="ghost">ล้าง</button></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><select id="mdl"><option value="">ทุกรุ่น</option></select><select id="side"><option value="">ทุกฝั่ง</option><option value="FA">FA</option><option value="LD">LD lens</option></select><label class="chk"><input type="checkbox" id="shz" checked>แสดงสีโซน</label></div></div>
- <div class="sync" id="sync"></div><div id="mig"></div>
+ <div id="res"></div><div class="sync" id="sync"></div><div id="mig"></div>
  
-<div class="tb" id="tb" hidden><button class="b" id="un" title="Ctrl+Z">↶ เลิกทำ</button><span class="sep"></span><button class="b p" id="tmBtn">📋 ตารางข้อมูล</button><button class="b p" id="zBtn">🗂 โซน / หัวหน้ากะ</button><button class="b" id="lgBtn">🕘 ประวัติการแก้ไข</button><span class="sep"></span><button class="b" id="exJ">⬇ JSON</button><button class="b" id="exC">⬇ CSV</button><label class="b" style="margin:0">⬆ นำเข้า<input id="imp" type="file" accept=".json,.csv" hidden></label><button class="b p" id="saveH">💾 บันทึกเป็นไฟล์ HTML</button><button class="b" id="rst">↻ โหลดข้อมูลล่าสุด</button><span class="note" id="sv" style="margin-left:auto"></span><span class="note" id="empl"></span><button class="b" id="lout">ออกจากระบบ</button></div>
+<div class="tb" id="tb" hidden><button class="b" id="un" title="Ctrl+Z">↶ เลิกทำ</button><span class="sep"></span><button class="b p" id="tmBtn">📋 ตารางข้อมูล</button><button class="b p" id="zBtn">🗂 โซน / หัวหน้ากะ</button><button class="b" id="lgBtn">🕘 ประวัติการแก้ไข</button><span class="sep"></span><span id="mapEd" hidden><button class="b p" id="mapAdd">＋ แผนที่ใหม่</button><button class="b" id="mapRen">✎ ชื่อแผนที่</button><button class="b dg" id="mapDel">🗑 ลบแผนที่นี้</button></span><span class="sep"></span><button class="b" id="exJ">⬇ JSON</button><button class="b" id="exC">⬇ CSV</button><label class="b" style="margin:0">⬆ นำเข้า<input id="imp" type="file" accept=".json,.csv" hidden></label><button class="b p" id="saveH">💾 บันทึกเป็นไฟล์ HTML</button><button class="b" id="rst">↻ โหลดข้อมูลล่าสุด</button><span class="note" id="sv" style="margin-left:auto"></span><span class="note" id="empl"></span><button class="b" id="lout">ออกจากระบบ</button></div>
 <div id="bn" hidden>🛠 <b>โหมดแก้ไข</b> · กดค้างที่เครื่องแล้วลากไปวางที่ช่องอื่น (บนคอมใช้เมาส์ลากได้เลย) (วางทับเครื่องอื่น = สลับ) · คลิกเครื่องเพื่อแก้ข้อมูล · คลิกช่องว่าง (เส้นประ) เพื่อเพิ่มเครื่อง / ทางเดิน / เสา / โต๊ะ / ประตู / ป้ายข้อความ · คลิกวัตถุเพื่อแก้ไขหรือลากย้าย · คลิกเลขแถวด้านซ้ายเพื่อแทรก/ลบแถว/ตั้งกำแพง</div>
 <div id="zp" hidden></div>
 <div class="wrap" id="wrp"><div class="grid" id="g"></div></div>
@@ -164,7 +167,7 @@ body.zm #g .c{cursor:cell;touch-action:none;-webkit-user-select:none;user-select
 </div>
 </main>
 <aside id="pn" hidden><h3 id="pt"></h3><div class="meta" id="f_meta"></div><label>เลข Asset<input id="f_a" autocomplete="off"></label><label>รุ่น (Model)<select id="f_mdl"></select></label><div class="two"><label>Station<select id="f_st"></select></label><label>No.<select id="f_no"></select></label></div><input type="hidden" id="f_mc"><label>โซน<select id="f_zone"></select></label><div class="zbox" id="f_zb"><div class="zt"><i id="f_zc"></i><span>คนดูแลโซน</span><span class="note" id="f_zn"></span></div><div class="two"><label>หัวหน้าโซน กะ A<input id="f_la" list="dl_oA" autocomplete="off" placeholder="ชื่อ"></label><label>หัวหน้าโซน กะ B<input id="f_lb" list="dl_oB" autocomplete="off" placeholder="ชื่อ"></label></div></div><div class="two" hidden><label>ผู้รับผิดชอบ กะ A<select id="f_o1"></select></label><label>ผู้รับผิดชอบ กะ B<select id="f_o2"></select></label></div><datalist id="dl_o"></datalist><datalist id="dl_oA"></datalist><datalist id="dl_oB"></datalist><label class="ckl"><input type="checkbox" id="f_noaa">ไม่ใส่เลข AA ให้เครื่องนี้</label><div class="two"><label>แถว<input id="f_r" type="number" min="1"></label><label>คอลัมน์<input id="f_c" type="number" min="1" max="30"></label></div><div class="note">คอลัมน์ 1–14 = ฝั่งซ้าย · 17–30 = ฝั่งขวา · ใส่ตำแหน่งที่มีเครื่องอยู่ = สลับกัน</div><label>หมายเหตุการเปลี่ยน <span>(ไม่บังคับ เช่น เปลี่ยนโมเดลตามแผนผลิต)</span><textarea id="f_note"></textarea></label><div class="mcv"><div class="note">ชื่อเครื่อง (สร้างจากรุ่น + No.)</div><div id="f_mcv">–</div></div><div class="act"><button class="b p" id="psave">บันทึก</button><button class="b" id="pcl">ปิด</button><button class="b dg" id="pdel">ลบเครื่อง</button></div><div class="hl" id="f_hist"></div><datalist id="dl_m"></datalist><datalist id="dl_s"></datalist></aside>
-<aside id="pf" hidden><h3>แก้ไขวัตถุ</h3><label>ชนิด<select id="g_k"><option value="aisle">ทางเดิน</option><option value="pillar">เสา</option><option value="table">โต๊ะ</option><option value="door">ประตู</option><option value="note">ป้ายข้อความ</option></select></label><label>ข้อความบนวัตถุ<input id="g_t" autocomplete="off"></label><div class="two"><label>แถว<input id="g_r" type="number" min="1"></label><label>คอลัมน์<input id="g_c" type="number" min="1" max="30"></label></div><label>ความกว้าง (จำนวนช่อง)<input id="g_w" type="number" min="1" max="14"></label><div class="note">กว้างได้เฉพาะภายในฝั่งเดียวกัน และต้องไม่ทับเครื่องหรือวัตถุอื่น</div><div class="act"><button class="b p" id="fsave">บันทึก</button><button class="b" id="fcl">ปิด</button><button class="b dg" id="fdel">ลบ</button></div></aside>
+<aside id="pf" hidden><h3>แก้ไขวัตถุ</h3><label>ชนิด<select id="g_k"><option value="aisle">ทางเดิน</option><option value="pillar">เสา</option><option value="table">โต๊ะ</option><option value="door">ประตู</option><option value="note">ป้ายข้อความ</option></select></label><label id="g_ol">แนวทางเดิน<select id="g_o"><option value="">อัตโนมัติ (ยาวแนวนอน = ลายขวาง, ต่อกันแนวตั้ง = เส้นตรง)</option><option value="h">แนวนอน (ลายขวาง)</option><option value="v">แนวตั้ง (เส้นตรง)</option></select></label><label>ข้อความบนวัตถุ<input id="g_t" autocomplete="off"></label><div class="two"><label>แถว<input id="g_r" type="number" min="1"></label><label>คอลัมน์<input id="g_c" type="number" min="1" max="30"></label></div><label>ความกว้าง (จำนวนช่อง)<input id="g_w" type="number" min="1" max="14"></label><div class="note">กว้างได้เฉพาะภายในฝั่งเดียวกัน และต้องไม่ทับเครื่องหรือวัตถุอื่น</div><div class="act"><button class="b p" id="fsave">บันทึก</button><button class="b" id="fcl">ปิด</button><button class="b dg" id="fdel">ลบ</button></div></aside>
 <div id="rm" hidden></div>
 <div class="dm-bg" id="dmb"><div class="dm" id="dmd"></div></div>
 <div class="ov" id="lgm" hidden><div class="mb"><div class="mh"><h3>ประวัติการแก้ไข <span class="note" id="lgc"></span></h3><input id="lgq" placeholder="ค้นหา Asset / รุ่น / ชื่อผู้แก้"><button class="b" id="lgx">ปิด</button></div><div class="ts"><table class="lg"><thead><tr><th>เวลา</th><th>ผู้แก้ไข</th><th>รายการ</th><th>รายละเอียด</th></tr></thead><tbody id="lgb"></tbody></table></div><div class="note" style="margin-top:8px" id="lgn"></div></div></div>
@@ -177,7 +180,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 const side=x=>/FA/.test(x.st)?'FA':/TX|LD|LEN/.test(x.st)?'LD':'';
 const nz=t=>String(t||'').toUpperCase().replace(/[\s\-_]/g,''),colL=c=>c>26?'A'+String.fromCharCode(64+c-26):String.fromCharCode(64+c);
 
-function where(x){const left=x.c<=14,dist=left?15-x.c:x.c-16,zone=x.r<WM()?'เหนือกำแพง':'ใต้กำแพง';
+function where(x){const left=x.c<=14,dist=left?15-x.c:x.c-16,zone=x.r<WM()?'เหนือกำแพง':'ใต้กำแพง';if(!WALL.size)return `<b>ฝั่ง${left?'ซ้าย':'ขวา'}ของทางเดิน</b> · <b>แถวที่ ${x.r}</b> · <b>ช่องที่ ${dist}</b> นับจากทางเดิน`+(MAPS&&MAPS.length>1?` <span class="note">(แผนที่ ${esc(MAPS[CUR].name)})</span>`:'');
   const rz=[...new Set(D.filter(y=>(y.r<WM())===(x.r<WM())).map(y=>y.r))].sort((a,b)=>x.r<WM()?b-a:a-b),rn=rz.indexOf(x.r)+1;
   return `<b>ฝั่ง${left?'ซ้าย':'ขวา'}ของทางเดิน</b> · <b>${zone}</b> แถวที่ ${rn} นับจากกำแพง · <b>ช่องที่ ${dist}</b> นับจากทางเดิน <span class="note">(ช่อง ${colL(x.c)}${x.r} ในชีต)</span>`}
 function locate(a,scroll=true){const x=D.find(y=>y.a===a);FOUND=a;render();const sd=side(x);
@@ -185,12 +188,23 @@ function locate(a,scroll=true){const x=D.find(y=>y.a===a);FOUND=a;render();const
   const el=document.querySelector(`.c[data-a="${a}"]`);if(el&&scroll)el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});
   try{history.replaceState(null,'','#'+a)}catch(e){}}
 function find(){const q=nz($('#q').value);if(!q){FOUND=null;$('#res').innerHTML='';render();return}
+  jumpMap(q);
   const ex=D.find(x=>nz(x.a)===q||(x.aa&&nz(x.aa)===q)||(/^AA\d+$/.test(q)&&x.aa&&nz(x.aa)==='AA'+q.slice(2).padStart(2,'0')));if(ex)return locate(ex.a);
   const hits=D.filter(x=>nz(x.a).includes(q)||nz(x.mc).includes(q));if(hits.length===1)return locate(hits[0].a);
   FOUND=null;render();
   $('#res').innerHTML=hits.length?`<div class="note">พบ ${hits.length} เครื่องที่ตรงกับ "${esc($('#q').value)}" เลือกเครื่องที่ต้องการ</div><div class="chips">${hits.slice(0,30).map(x=>`<button data-a="${x.a}">${x.a} · ${esc(x.mc||'')}</button>`).join('')}</div>`
    :`<div class="miss">ไม่พบเลข Asset "${esc($('#q').value)}" ในแผนผัง ตรวจเลขอีกครั้ง หรือเครื่องนี้อาจยังไม่อยู่ในแผนผัง (เช่น เครื่องโรงงานอยุธยา)</div>`;
+  $('#res').insertAdjacentHTML('beforeend',otherMaps(q));$('#res').querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>{switchMap(+b.dataset.mi);find()});
   $('#res').querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{$('#q').value=b.dataset.a;locate(b.dataset.a)})}
+const mHit=(x,q)=>nz(x.a).includes(q)||nz(x.mc).includes(q),isAA=q=>/^AA\d+$/.test(q);
+function jumpMap(q){if(!MAPS||MAPS.length<2||isAA(q))return false;if(D.some(x=>nz(x.a)===q))return false;syncCur();
+ let i=MAPS.findIndex((m,j)=>j!==CUR&&(m.D||[]).some(x=>nz(x.a)===q));
+ if(i<0&&!D.some(x=>mHit(x,q))){const c=MAPS.map((m,j)=>j===CUR?0:(m.D||[]).filter(x=>mHit(x,q)).length);const mx=Math.max(...c);if(mx>0)i=c.indexOf(mx)}
+ if(i>=0){switchMap(i);say('เครื่องนี้อยู่ในแผนที่ "'+MAPS[i].name+'" · สลับแผนที่ให้แล้ว');return true}return false}
+function otherMaps(q){if(!MAPS||MAPS.length<2||isAA(q))return '';syncCur();const o=MAPS.map((m,i)=>({i,name:m.name,n:i===CUR?0:(m.D||[]).filter(x=>mHit(x,q)).length})).filter(m=>m.n);
+ return o.length?'<div class="note" style="margin-top:8px">พบในแผนที่อื่นด้วย: '+o.map(m=>`<button class="b" data-mi="${m.i}">${esc(m.name)} (${m.n})</button>`).join(' ')+'</div>':''}
+let AFT=0;function autoFind(){clearTimeout(AFT);AFT=setTimeout(()=>{const q=nz($('#q').value);if(q.length<5||isAA(q))return;const all=(MAPS&&MAPS.length>1?(syncCur(),MAPS.flatMap(m=>m.D||[])):D);
+ if(all.some(x=>nz(x.a)===q)||all.filter(x=>mHit(x,q)).length===1)find()},600)}
 
 
 function say(m){const t=$('#toast')||Object.assign(document.body.appendChild(document.createElement('div')),{id:'toast'});t.textContent=m;t.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>t.style.display='none',Math.min(9000,2500+m.length*60))}
@@ -232,7 +246,7 @@ const fmtT=t=>{try{return new Date(t).toLocaleString('th-TH',{day:'numeric',mont
 const zOf=a=>Z.zones.find(z=>z.id===Z.m[a]);
 const pos=x=>'แถว '+x.r+' ช่อง '+colL(x.c);
 function track(b){const by=BY(),t=Date.now(),E=[],bm=new Map(b.D.map(x=>[x.id,x])),am=new Map(D.map(x=>[x.id,x])),touch=new Set();
- const add=(k,x,txt)=>{E.push({t,by,k,mid:x?x.id:'',a:x?x.a:'',txt,note:NOTE||''});if(x)touch.add(x.id)};
+ const add=(k,x,txt)=>{E.push({t,by,k,mid:x?x.id:'',a:x?x.a:'',txt,note:NOTE||(MAPS&&MAPS.length>1?MAPS[CUR].name:'')});if(x)touch.add(x.id)};
  D.forEach(x=>{const o=bm.get(x.id);if(!o){add('add',x,`เพิ่มเครื่อง ${x.a} · ${x.mdl||'-'}${x.no?' #'+x.no:''} ที่${pos(x)}`);return}
   if(o.a!==x.a)add('asset',x,`เปลี่ยนเลข Asset ${o.a} → ${x.a}`);
   if((o.mdl||'')!==(x.mdl||'')||(o.no||'')!==(x.no||''))add('model',x,`เปลี่ยนโมเดล ${o.mdl||'-'}${o.no?' #'+o.no:''} → ${x.mdl||'-'}${x.no?' #'+x.no:''}`);
@@ -316,14 +330,14 @@ function syncLine(){const el=$('#sync');if(PENDING){el.textContent='กำลั
  el.textContent=UPD&&UPD.at?`ข้อมูลจาก GitHub · อัปเดตล่าสุดโดย ${nm(UPD.by)} เมื่อ ${fmtT(UPD.at)}`:'ข้อมูลกลาง · ยังไม่มีการแก้ไข';if(UPD&&UPD.by)needNames([UPD.by])}
 function setRole(){const r=$('#role');if(PENDING){r.textContent='กำลังเชื่อมต่อ…';r.className='chip';return}if(!DB){r.textContent='ไฟล์ออฟไลน์';r.className='chip';return}
  if(CANW===false){r.textContent='ดูอย่างเดียว';r.className='chip ro';$('#edBtn').hidden=true}else{r.textContent=CANW?'ผู้แก้ไข':'ดูอย่างเดียว';r.className='chip ok';$('#edBtn').hidden=false}}
-const core=o=>JSON.stringify([o.D,o.WALL,o.LABR,o.WTXT,o.FX,o.HA,o.Z,o.R||[]]);
+const core=o=>JSON.stringify([o.maps?o.maps.map(m=>[m.id,m.name,m.minR||0,m.D,m.WALL,m.LABR,m.WTXT,m.FX,m.HA,m.Z]):[[o.D,o.WALL,o.LABR,o.WTXT,o.FX,o.HA,o.Z]],o.R||[]]);
 function queueSave(){DIRTY=true;$('#sv').textContent='มีการแก้ไข · จะบันทึกขึ้น GitHub อัตโนมัติ…';clearTimeout(SAVET);SAVET=setTimeout(flush,4000)}
 async function flush(){if(!READY){SAVET=setTimeout(flush,800);$('#sv').textContent='รอโหลดข้อมูลกลางก่อนบันทึก…';return}if(SAVING){SAVET=setTimeout(flush,400);return}SAVING=true;DIRTY=false;const st=JSON.parse(JSON.stringify(state()));st.upd={by:BY(),at:Date.now()};
  try{await DB.doc(LP).set(st);UPD=st.upd;$('#sv').textContent='บันทึกขึ้นระบบกลางแล้ว '+new Date().toLocaleTimeString('th-TH');syncLine()}
  catch(e){DIRTY=true;$('#sv').textContent='บันทึกไม่สำเร็จ';say('บันทึกขึ้นระบบกลางไม่สำเร็จ: '+(e&&e.message||e)+'\nตรวจสิทธิ์การแก้ไข หรือการเชื่อมต่อ แล้วลองแก้อีกครั้ง')}
  SAVING=false}
 function migBanner(){const box=$('#mig');box.innerHTML='';if(!DB||!READY||!tok())return;let L=null;try{L=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
- if(!L||!L.D||core(L)===core(state())){return}
+ if(!L||!L.D||JSON.stringify([L.D.map(x=>[x.a,x.r,x.c]),L.FX])===JSON.stringify([D.map(x=>[x.a,x.r,x.c]),FX])){return}
  box.innerHTML='<div class="mig">พบการแก้ไขที่ค้างอยู่ในเครื่องนี้ (ก่อนมีระบบกลาง) <button class="b p" id="mgU">ส่งขึ้นระบบกลาง</button><button class="b" id="mgD">ทิ้ง</button></div>';
  $('#mgU').onclick=async()=>{if(!await ask('แทนที่ข้อมูลกลางด้วยการแก้ไขในเครื่องนี้?'))return;NOTE='นำการแก้ไขจากเครื่องนี้ขึ้นระบบกลาง';mut(()=>apply(Object.assign({},L,{Z:L.Z||Z})));NOTE='';try{localStorage.removeItem(KEY)}catch(e){}box.innerHTML=''};
  $('#mgD').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}box.innerHTML=''}}
@@ -353,13 +367,13 @@ function ghLogin(){return new Promise(res=>{const bg=document.createElement('div
  ok.onclick=go;bg.querySelector('[data-x]').onclick=()=>done(false);bg.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter')go();if(ev.key==='Escape')done(false)}})}
 function ghLogout(){try{localStorage.removeItem(TKK)}catch(e){}EMP='';CANW=null;SHA=null;setEdit(false);setRole();say('ออกจากระบบแก้ไขแล้ว · เครื่องนี้ลบกุญแจแล้ว')}
 function useCache(msg){PENDING=false;DB=null;let c=null;try{c=JSON.parse(localStorage.getItem(CACHEK)||'null')}catch(e){}
- if(c&&c.D){apply(c);UPD=c.upd||null;LOGS=c.L||[];render();tbl()}OFFMSG=msg+(c&&c.D?' · แสดงข้อมูลล่าสุดที่เคยโหลดไว้ในเครื่องนี้':'');setRole();syncLine();$('#edBtn').hidden=true}
+ if(c&&(c.D||c.maps)){apply(c);UPD=c.upd||null;LOGS=c.L||[];render();tbl()}OFFMSG=msg+(c&&(c.D||c.maps)?' · แสดงข้อมูลล่าสุดที่เคยโหลดไว้ในเครื่องนี้':'');setRole();syncLine();$('#edBtn').hidden=true}
 async function initCloud(){
  try{EMP=tok()?(localStorage.getItem('eqaa_emp_id')||''):''}catch(e){}
  let SNAP=null;
- const recv=d=>{try{localStorage.setItem(CACHEK,JSON.stringify(d))}catch(e){}LOGS=d.L||[];refreshLogs();if(SNAP)SNAP({exists:true,data:()=>d,metadata:{}})};
+ const recv=d=>{try{localStorage.setItem(CACHEK,JSON.stringify(d))}catch(e){}{const seen=new Set();LOGS=(d.L||[]).filter(x=>{const k=JSON.stringify(x);if(seen.has(k))return false;seen.add(k);return true})}refreshLogs();if(SNAP)SNAP({exists:true,data:()=>d,metadata:{}})};
  DB={doc:()=>({
-   set:async v=>{const p=JSON.parse(JSON.stringify(v));p.L=PLOG.concat(LOGS).slice(0,500);const by=EMP||'?';
+   set:async v=>{const p=JSON.parse(JSON.stringify(v));if(p.maps)['D','WALL','LABR','WTXT','FX','HA','Z'].forEach(k=>delete p[k]);{const seen=new Set();p.L=LOGS.filter(x=>{const k=JSON.stringify(x);if(seen.has(k))return false;seen.add(k);return true}).slice(0,500)}const by=EMP||'?';
     const body={message:'EQAA: แก้ไขแผนผัง โดย '+by+(NOTE?' · '+NOTE:''),content:b64e(JSON.stringify(p)),branch:GHC.branch};if(SHA)body.sha=SHA;
     try{const j=await ghApi('/contents/'+GHC.path,{method:'PUT',body:JSON.stringify(body)});SHA=j.content.sha;PLOG=[];LOGS=p.L;refreshLogs();try{localStorage.setItem(CACHEK,JSON.stringify(p))}catch(e){}}
     catch(e){if(e.status===409||e.status===422){PLOG=[];setTimeout(()=>{clearTimeout(SAVET);DIRTY=false;SAVING=false;HIST=[];$('#un').disabled=true;fetchData().then(d=>{recv(d);apply(JSON.parse(JSON.stringify(d)));UPD=d.upd||null;render();tbl();syncLine();$('#sv').textContent='โหลดข้อมูลล่าสุดแล้ว · กรุณาแก้ซ้ำ'}).catch(()=>{})},900);throw new Error('มีคนอื่นบันทึกข้อมูลก่อนหน้านี้ ระบบกำลังโหลดข้อมูลล่าสุด การแก้ครั้งนี้ของคุณยังไม่ถูกบันทึก')}
@@ -378,9 +392,23 @@ let EDIT=false,SEL=null,ED=null,HIST=[],DRAG=null,FX=JSON.parse(JSON.stringify(S
 const KEY='eqaa_layout_v1',clone=o=>JSON.parse(JSON.stringify(o)),WM=()=>WALL.size?Math.min(...WALL):0;
 let HA={};const haBlk=(r,c)=>{const s=HA[r];return !!s&&((c<=14&&s!=='R')||(c>=17&&s!=='L'))};
 let Z={zones:[],m:{}};
-const state=()=>({ver:SEED.ver,D,WALL:[...WALL],LABR,WTXT,FX,HA,Z,R:ROSTER});
+let MAPS=null,CUR=0,MAPINIT=true;
+const curMap=()=>({D:clone(D),WALL:[...WALL],LABR,WTXT,FX:clone(FX),HA:clone(HA),Z:clone(Z)});
+function syncCur(){if(!MAPS)MAPS=[{id:'map1',name:'แผนผังหลัก',minR:0}];Object.assign(MAPS[CUR],curMap())}
+function loadCur(){const m=MAPS[CUR];Z=clone(m.Z||{zones:[],m:{}});if(!Z.zones)Z={zones:[],m:{}};HA=clone(m.HA||{});FX=clone(m.FX||[]).filter(f=>!(f.k==='aisle'&&haBlk(f.r,f.c)));D=clone(m.D||[]);ensureIds();WALL=new Set(m.WALL||[]);LABR=m.LABR??1;WTXT=m.WTXT||'กำแพงกั้น'}
+const state=()=>{syncCur();return Object.assign({ver:SEED.ver,R:ROSTER,maps:clone(MAPS)},curMap())};
+function mapSel(){const s=$('#mapS');if(!s)return;const L=MAPS||[{name:'แผนผังหลัก'}];s.innerHTML=L.map((m,i)=>`<option value="${i}"${i===CUR?' selected':''}>${esc(m.name)}</option>`).join('');s.hidden=!(L.length>1||EDIT);const e=$('#mapEd');if(e)e.hidden=!EDIT}
+function switchMap(i){if(!MAPS||i===CUR||!MAPS[i])return;syncCur();CUR=i;loadCur();FOUND=null;$('#res').innerHTML='';render();if(!$('#zp').hidden)zpanel();tbl();try{localStorage.setItem('eqaa_map_cur',MAPS[CUR].id)}catch(e){}}
+function mapOp(fn,txt){HIST.push(JSON.stringify(state()));if(HIST.length>60)HIST.shift();fn();persist();render();if(!$('#zp').hidden)zpanel();tbl();$('#un').disabled=false;writeLog([{t:Date.now(),by:BY(),k:'layout',mid:'',a:'',txt,note:''}])}
+async function mapAdd(){syncCur();const n=await askText('ตั้งชื่อแผนที่ใหม่ (เช่น ชั้นล่าง, โซน FA ห้อง 2)','แผนที่ '+(MAPS.length+1));if(!n||!n.trim())return;const name=n.trim();
+ mapOp(()=>{syncCur();MAPS.push({id:'map'+Date.now().toString(36),name,minR:12,D:[],WALL:[],LABR:1,WTXT:'กำแพงกั้น',FX:[],HA:{},Z:{zones:[],m:{}}});CUR=MAPS.length-1;loadCur()},'เพิ่มแผนที่ '+name);say('เพิ่มแผนที่ "'+name+'" แล้ว · คลิกช่องว่าง (เส้นประ) เพื่อเพิ่มเครื่อง ทางเดิน เสา โต๊ะ')}
+async function mapRen(){syncCur();const o=MAPS[CUR].name,n=await askText('เปลี่ยนชื่อแผนที่',o);if(!n||!n.trim()||n.trim()===o)return;mapOp(()=>{MAPS[CUR].name=n.trim()},'เปลี่ยนชื่อแผนที่ '+o+' → '+n.trim())}
+async function mapDel(){syncCur();if(MAPS.length<2)return say('ต้องมีอย่างน้อย 1 แผนที่');const m=MAPS[CUR];if(!await ask('ลบแผนที่ "'+m.name+'" ('+(m.D||[]).length+' เครื่อง) ทั้งหมด? (เลิกทำได้ด้วยปุ่มเลิกทำ)'))return;mapOp(()=>{MAPS.splice(CUR,1);CUR=0;loadCur()},'ลบแผนที่ '+m.name)}
 function persist(){if(DB){queueSave();return}try{localStorage.setItem(KEY,JSON.stringify(state()));$('#sv').textContent='บันทึกอัตโนมัติในเบราว์เซอร์แล้ว '+new Date().toLocaleTimeString('th-TH')}catch(e){$('#sv').textContent='บันทึกในเบราว์เซอร์ไม่ได้ — ใช้ปุ่ม "บันทึกเป็นไฟล์ HTML" แทน'}}
-function apply(s){if(Array.isArray(s.R))ROSTER=clone(s.R);Z=clone(s.Z||SEED.Z||{zones:[],m:{}});if(!Z.zones)Z={zones:[],m:{}};HA=clone(s.HA||SEED.HA||{});FX=clone(s.FX||[]).filter(f=>!(f.k==='aisle'&&haBlk(f.r,f.c)));D=clone(s.D);ensureIds();WALL=new Set(s.WALL);LABR=s.LABR;WTXT=s.WTXT}
+function apply(s){if(Array.isArray(s.R))ROSTER=clone(s.R);
+ if(Array.isArray(s.maps)&&s.maps.length){let id=MAPS&&MAPS[CUR]&&MAPS[CUR].id;if(MAPINIT){MAPINIT=false;try{id=localStorage.getItem('eqaa_map_cur')||id}catch(e){}}MAPS=clone(s.maps);const i=MAPS.findIndex(m=>m.id===id);CUR=i>=0?i:Math.min(CUR,MAPS.length-1)}
+ else{if(!MAPS)MAPS=[{id:'map1',name:'แผนผังหลัก',minR:0}];Object.assign(MAPS[CUR],{D:clone(s.D||[]),WALL:clone(s.WALL||[]),LABR:s.LABR??LABR,WTXT:s.WTXT||WTXT,FX:clone(s.FX||[]),HA:clone(s.HA||SEED.HA||{}),Z:clone(s.Z||SEED.Z||{zones:[],m:{}})})}
+ loadCur()}
 function loadState(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.ver===SEED.ver)apply(s)}catch(e){}}
 function mut(fn){const b=JSON.stringify(state());HIST.push(b);if(HIST.length>60)HIST.shift();fn();ensureIds();track(JSON.parse(b));persist();render();$('#un').disabled=false}
 function undo(){const h=HIST.pop();if(!h)return;const b=JSON.parse(JSON.stringify(state()));apply(JSON.parse(h));NOTE='เลิกทำ';track(b);NOTE='';persist();render();tbl();$('#un').disabled=!HIST.length}
@@ -390,10 +418,10 @@ function shiftRows(from,d){const nh={};for(const k in HA){const r=+k;nh[r>=from?
 function numberAA(){D.forEach(x=>x.aa='');[...D].filter(x=>!x.noaa).sort((a,b)=>b.r-a.r||a.c-b.c).forEach((x,i)=>x.aa='AA-'+String(i+1).padStart(2,'0'))}
 let RC=31,HL='';
 function render(){
- fillModels();HL='';RC=Math.max(30,...D.map(x=>x.c),...FX.map(f=>f.c+(f.w||1)-1))+(EDIT?1:0);{const g=$('#g'),n=RC-16;const mc=n>14?38:42;g.style.gridTemplateColumns=(EDIT?'34px ':'')+`repeat(14,minmax(${mc}px,1fr)) 28px repeat(${n},minmax(${mc}px,1fr))`;g.style.minWidth=((EDIT?39:0)+28+(14+n)*(mc+5))+'px'}numberAA();
+ mapSel();fillModels();HL='';RC=Math.max(30,...D.map(x=>x.c),...FX.map(f=>f.c+(f.w||1)-1))+(EDIT?1:0);{const g=$('#g'),n=RC-16;const mc=n>14?38:42;g.style.gridTemplateColumns=(EDIT?'34px ':'')+`repeat(14,minmax(${mc}px,1fr)) 28px repeat(${n},minmax(${mc}px,1fr))`;g.style.minWidth=((EDIT?39:0)+28+(14+n)*(mc+5))+'px'}numberAA();
  const M=$('#mdl').value,SD=$('#side').value,at={};D.forEach(x=>at[x.r+'|'+x.c]=x);
  const cov=new Set(),fxS={};FX.forEach(f=>{fxS[f.r+'|'+f.c]=f;for(let i=1;i<(f.w||1);i++)cov.add(f.r+'|'+(f.c+i))});
- const rows=new Set([...D.map(x=>x.r),...FX.map(f=>f.r),...Object.keys(HA).map(Number)]),mx=Math.max(0,...rows,...WALL)+(EDIT?1:0),o=EDIT?1:0,G=(a,b)=>`grid-column:${a+o}/${b+o}`,wm=WM();
+ const rows=new Set([...D.map(x=>x.r),...FX.map(f=>f.r),...Object.keys(HA).map(Number)]),mx=Math.max(0,...rows,...WALL,(MAPS&&MAPS[CUR]&&MAPS[CUR].minR)||0)+(EDIT?1:0),o=EDIT?1:0,G=(a,b)=>`grid-column:${a+o}/${b+o}`,wm=WM();
  let h=(EDIT?'<div></div>':'')+`<div class="zone" style="${G(1,15)}">ฝั่งซ้าย</div><div></div><div class="zone" style="${G(16,RC)}">ฝั่งขวา</div>`;
  for(let r=1;r<=mx;r++){
   const rl=EDIT?`<div class="rl${WALL.has(r)?' w':HA[r]?' h':''}" data-r="${r}" title="คลิกเพื่อจัดการแถว">${r}</div>`:'';
@@ -491,8 +519,8 @@ function saveHtml(){const seed=JSON.stringify({ver:Date.now(),D,WALL:[...WALL],L
  dl('EQAA_Layout_Demo.html','<!DOCTYPE html>\n'+document.documentElement.outerHTML.replace(/(<script id="seed" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+seed+b),'text/html')}
 function parseCsv(t){t=t.replace(/^\ufeff/,'');const R=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';R.push(row);row=[]}else f+=ch}if(f||row.length){row.push(f);R.push(row)}return R.filter(r=>r.some(x=>x.trim()))}
 async function imp(file){if(!file)return;const t=await file.text();
- try{if(/\.json$/i.test(file.name)){const o=JSON.parse(t),L=Array.isArray(o)?o:o.D;if(!Array.isArray(L)&&o&&Array.isArray(o.R)){if(!await ask('นำเข้ารายชื่อพนักงาน '+o.R.length+' คน (แทนรายชื่อเดิม '+ROSTER.length+' คน) · แผนผังและเครื่องไม่เปลี่ยน?'))return;NOTE='นำเข้ารายชื่อพนักงาน';mut(()=>{ROSTER=clone(o.R)});NOTE='';say('นำเข้ารายชื่อแล้ว '+o.R.length+' คน');return}if(!Array.isArray(L))throw 0;
-   if(!await ask('แทนที่ข้อมูลและ layout ปัจจุบันด้วยไฟล์นี้ ('+L.length+' เครื่อง)?'))return;
+ try{if(/\.json$/i.test(file.name)){const o=JSON.parse(t),L=Array.isArray(o)?o:o.D;if(o&&Array.isArray(o.maps)){if(!await ask('นำเข้าข้อมูลทั้งหมด '+o.maps.length+' แผนที่ (แทนข้อมูลปัจจุบันทุกแผนที่)?'))return;NOTE='นำเข้าข้อมูลจากไฟล์ '+file.name;mut(()=>apply(o));NOTE='';return}if(!Array.isArray(L)&&o&&Array.isArray(o.R)){if(!await ask('นำเข้ารายชื่อพนักงาน '+o.R.length+' คน (แทนรายชื่อเดิม '+ROSTER.length+' คน) · แผนผังและเครื่องไม่เปลี่ยน?'))return;NOTE='นำเข้ารายชื่อพนักงาน';mut(()=>{ROSTER=clone(o.R)});NOTE='';say('นำเข้ารายชื่อแล้ว '+o.R.length+' คน');return}if(!Array.isArray(L))throw 0;
+   if(!await ask('แทนที่ข้อมูลและ layout ของแผนที่ "'+(MAPS?MAPS[CUR].name:'')+'" ด้วยไฟล์นี้ ('+L.length+' เครื่อง)? แผนที่อื่นไม่เปลี่ยน'))return;
    NOTE='นำเข้าข้อมูลจากไฟล์ '+file.name;mut(()=>apply({D:L,WALL:Array.isArray(o.WALL)?o.WALL:[...WALL],LABR:o.LABR??LABR,WTXT:o.WTXT||WTXT,FX:Array.isArray(o.FX)?o.FX:FX,HA:o.HA||HA,Z:o.Z||Z,R:Array.isArray(o.R)?o.R:ROSTER}));NOTE=''}
   else{const R=parseCsv(t),H=R[0].map(s=>s.trim().toLowerCase()),ix=n=>H.indexOf(n);if(ix('asset')<0||ix('row')<0||ix('col')<0)throw 0;
    const L=[],seenA=new Set(),seenP=new Set();let bad=0;
@@ -516,6 +544,7 @@ function mcUpd(){['#f_mdl','#f_st','#f_no'].forEach(i=>{const v=$(i).value;if(v!
   if(![...sel.options].some(o=>o.value===t)){const o=document.createElement('option');o.value=t;o.textContent=t;sel.insertBefore(o,sel.lastElementChild)}sel.value=t}
  sel.dataset.prev=sel.value;mcUpd()}));
 $('#tmBtn').onclick=openTm;$('#tmx').onclick=closeTm;$('#tq').oninput=tbl;$('#tadd').onclick=addRow;
+$('#mapS').onchange=e=>switchMap(+e.target.value);$('#mapAdd').onclick=mapAdd;$('#mapRen').onclick=mapRen;$('#mapDel').onclick=mapDel;
 $('#exJ').onclick=exJson;$('#exC').onclick=exCsv;$('#saveH').onclick=saveHtml;
 $('#imp').onchange=e=>{imp(e.target.files[0]);e.target.value=''};
 $('#rst').onclick=async()=>{if(!await ask('โหลดข้อมูลล่าสุดจาก GitHub ใหม่? การแก้ที่ยังไม่ได้บันทึกในเครื่องนี้จะหายไป'))return;clearTimeout(SAVET);DIRTY=false;try{const d=await fetchData();apply(JSON.parse(JSON.stringify(d)));UPD=d.upd||null;LOGS=d.L||[];HIST=[];$('#un').disabled=true;render();tbl();syncLine();say('โหลดข้อมูลล่าสุดแล้ว')}catch(e){say('โหลดไม่สำเร็จ: '+e.message)}};
@@ -523,12 +552,15 @@ document.addEventListener('click',closeMenu);
 document.addEventListener('keydown',e=>{if(!EDIT)return;if(e.key==='Escape'){closePn();closeFx();closeTm();closeMenu()}
  if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo()}});
 $('#fsave').onclick=saveFx;$('#fcl').onclick=closeFx;$('#fdel').onclick=delFx;
-$('#g_k').onchange=()=>{if(FEd&&$('#g_t').value.trim()===(DT[FEd.lk]||'')){FEd.lk=$('#g_k').value;$('#g_t').value=DT[FEd.lk]||''}else if(FEd)FEd.lk=$('#g_k').value};
+$('#g_k').onchange=()=>{if(FEd&&$('#g_t').value.trim()===(DT[FEd.lk]||'')){FEd.lk=$('#g_k').value;$('#g_t').value=DT[FEd.lk]||''}else if(FEd)FEd.lk=$('#g_k').value;$('#g_ol').hidden=$('#g_k').value!=='aisle'};
 
 /* ===== FIXTURES: ทางเดิน เสา โต๊ะ ประตู ป้าย ===== */
 const FK={aisle:['ทางเดิน','🛣'],pillar:['เสา','🏛'],table:['โต๊ะ','🪑'],door:['ประตู','🚪'],note:['ป้ายข้อความ','🔤']},DT={aisle:'',pillar:'',table:'โต๊ะ',door:'ประตู',note:'ข้อความ'},DW={aisle:1,pillar:1,table:2,door:2,note:2};
 const fxAt=(r,c,ex)=>FX.find(f=>f!==ex&&f.r===r&&c>=f.c&&c<f.c+(f.w||1));
-const fxHtml=f=>`<div class="fx k-${f.k}${EDIT&&FSEL===f.id?' sel':''}" style="grid-column:span ${f.w||1}" data-fx="${f.id}" data-r="${f.r}" data-c="${f.c}"${EDIT&&!COARSE?' draggable="true"':''} title="${esc((FK[f.k]||['?'])[0])}"><span>${esc(f.t||'')}</span></div>`;
+const isAi=(r,c)=>{const g=FX.find(f=>f.k==='aisle'&&f.r===r&&c>=f.c&&c<f.c+(f.w||1));return !!g||!!HA[r]&&haBlk(r,c)};
+function aiCls(f){if(f.k!=='aisle')return '';const w=f.w||1,L=isAi(f.r,f.c-1),R=isAi(f.r,f.c+w),U=FX.some(g=>g.k==='aisle'&&g.r===f.r-1&&f.c>=g.c&&f.c<g.c+(g.w||1)),B=FX.some(g=>g.k==='aisle'&&g.r===f.r+1&&f.c>=g.c&&f.c<g.c+(g.w||1));
+ const h=f.o==='h'||(f.o!=='v'&&(w>1||((L||R)&&!(U||B))));return (h?' h':' v')+(h?(L?' jl':'')+(R?' jr':''):(U?' jt':'')+(B?' jb':''))}
+const fxHtml=f=>`<div class="fx k-${f.k}${aiCls(f)}${EDIT&&FSEL===f.id?' sel':''}" style="grid-column:span ${f.w||1}" data-fx="${f.id}" data-r="${f.r}" data-c="${f.c}"${EDIT&&!COARSE?' draggable="true"':''} title="${esc((FK[f.k]||['?'])[0])}"><span>${esc(f.t||'')}</span></div>`;
 const chkFx=(r,c,w,ex,kk)=>{if((kk||(ex&&ex.k))!=='pillar')for(let i=0;i<(w||1);i++)if(haBlk(r,c+i))return 'แถวนี้เป็นทางเดินแนวนอน วางไม่ได้';if(!(Number.isInteger(r)&&r>=1)||!((c>=1&&c<=14)||(c>=17&&c<=40)))return 'ตำแหน่งไม่ถูกต้อง: แถวต้อง ≥ 1 และคอลัมน์ 1–14 (ซ้าย) หรือ 17 ขึ้นไป (ขวา)';if(WALL.has(r))return 'แถวนี้เป็นกำแพง วางวัตถุไม่ได้';if(!Number.isInteger(w)||w<1)return 'ความกว้างต้องเป็นจำนวนเต็ม ≥ 1';if(c+w-1>(c<=14?14:40))return 'ความกว้างเกินขอบฝั่งนี้ (ซ้ายถึงคอลัมน์ 14, ขวาถึงคอลัมน์ 40)';for(let i=0;i<w;i++){if(D.some(x=>x.r===r&&x.c===c+i))return 'ชนกับเครื่องที่คอลัมน์ '+(c+i);if(fxAt(r,c+i,ex))return 'ชนกับวัตถุอื่นที่คอลัมน์ '+(c+i)}return ''};
 function showMenu(e){const m=$('#rm');m.hidden=false;const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(e.clientX,innerWidth-w-8))+'px';m.style.top=Math.max(8,Math.min(e.clientY,innerHeight-h-8))+'px'}
 
@@ -558,10 +590,10 @@ function addFx(k,r,c){let w=DW[k];while(w>1&&chkFx(r,c,w,null,k))w--;const e=chk
  const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),k,r,c,w,t:DT[k]};mut(()=>FX.push(f));openFx(f)}
 function moveFx(id,r,c){const f=FX.find(x=>x.id===id);if(!f||(f.r===r&&f.c===c))return;const e=chkFx(r,c,f.w||1,f);if(e)return say(e);mut(()=>{f.r=r;f.c=c})}
 function openFx(f){if(!f)return;closeMenu();$('#pn').hidden=true;ED=null;SEL=null;FEd={f,lk:f.k};FSEL=f.id;
- $('#g_k').value=f.k;$('#g_t').value=f.t||'';$('#g_r').value=f.r;$('#g_c').value=f.c;$('#g_w').value=f.w||1;$('#pf').hidden=false;render()}
+ $('#g_k').value=f.k;$('#g_o').value=f.o||'';$('#g_ol').hidden=f.k!=='aisle';$('#g_t').value=f.t||'';$('#g_r').value=f.r;$('#g_c').value=f.c;$('#g_w').value=f.w||1;$('#pf').hidden=false;render()}
 function closeFx(){$('#pf').hidden=true;FEd=null;FSEL=null;if(EDIT)render()}
 function saveFx(){const f=FEd.f,r=+$('#g_r').value,c=+$('#g_c').value,w=+$('#g_w').value,e=chkFx(r,c,w,f,$('#g_k').value);if(e)return say(e);
- mut(()=>Object.assign(f,{k:$('#g_k').value,t:$('#g_t').value.trim(),r,c,w}));closeFx()}
+ mut(()=>{Object.assign(f,{k:$('#g_k').value,t:$('#g_t').value.trim(),r,c,w});if(f.k==='aisle'&&$('#g_o').value)f.o=$('#g_o').value;else delete f.o});closeFx()}
 async function delFx(){const f=FEd.f;if(!await ask('ลบ'+FK[f.k][0]+'นี้?'))return;mut(()=>{FX=FX.filter(x=>x!==f)});closeFx()}
 
 
@@ -655,7 +687,7 @@ $('#lgBtn').onclick=()=>{$('#lgm').hidden=false;logTbl()};$('#lgx').onclick=()=>
 $('#shz').onchange=render;$('#dmb').onclick=e=>{if(e.target.id==='dmb')hideDetail()};document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideDetail();$('#lgm').hidden=true}});
 syncLine();setRole();initCloud();$('#lout').onclick=logout;
 
-$('#go').onclick=find;$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')find()});$('#clr').onclick=()=>{$('#q').value='';FOUND=null;$('#res').innerHTML='';render();$('#q').focus()};
+$('#go').onclick=find;$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(AFT);find()}});$('#q').addEventListener('input',autoFind);$('#clr').onclick=()=>{$('#q').value='';FOUND=null;$('#res').innerHTML='';render();$('#q').focus()};
 $('#mdl').onchange=render;$('#side').onchange=render;render();
 if(location.hash.length>3){$('#q').value=decodeURIComponent(location.hash.slice(1));find()}
 </script><script>addEventListener('beforeunload',e=>{if(DIRTY||SAVING){e.preventDefault();e.returnValue=''}});
