@@ -25,6 +25,7 @@ header h1{font-size:19px;margin:0;font-weight:700;line-height:1.15}
 header .sub{font-size:13px;color:#94a3b8;line-height:1.2}
 header .sp{flex:1}
 #tabsTop{display:none;gap:4px}
+.mapv{font:inherit;font-weight:700;font-size:15px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:6px 8px;max-width:46vw}
 .tab{background:none;border:0;color:#cbd5e1;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600}
 .tab.on{background:#1e293b;color:#fff}
 main{max-width:1180px;margin:0 auto;padding:14px 14px calc(84px + env(safe-area-inset-bottom))}
@@ -112,6 +113,7 @@ nav#tabsBot button.on{color:var(--acc)}
 <header>
  <img src="../icon-192.png" alt="">
  <div><h1>EQ AA · ภาพรวม</h1><div class="sub" id="upd">กำลังโหลด…</div></div>
+ <select id="mapV" class="mapv" hidden title="เลือกแผนที่"></select>
  <div class="sp"></div>
  <div id="tabsTop">
   <button class="tab on" data-p="ov">ภาพรวม</button><button class="tab" data-p="zn">โซน</button><button class="tab" data-p="mp">แผนผัง</button><button class="tab" data-p="sr">ค้นหา</button>
@@ -153,7 +155,7 @@ nav#tabsBot button.on{color:var(--acc)}
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S=null,AA={},SZ=+(localStorage.getItem('eqv_sz')||0),SB=null,HIT=null;
-const LP='eqaa/layout',CK='eqaa_cloud_cache';
+const LP='eqaa/layout',CK='eqaa_data_cache';
 const side=x=>/FA/.test(x.st)?'FA':/TX|LD|LEN/.test(x.st)?'LD':'';
 const zones=()=>(S&&S.Z&&S.Z.zones)||[],zm=()=>(S&&S.Z&&S.Z.m)||{};
 const zOf=a=>zones().find(z=>z.id===zm()[a]);
@@ -216,23 +218,30 @@ const nz=s=>String(s||'').toUpperCase().replace(/\s+/g,'');
 function sr(){const q=nz($('#q').value);if(!q){$('#res').innerHTML='<div class="empty">พิมพ์เพื่อค้นหา เช่น AA-05, 2500010, DR8</div>';return}
  const qa=/^AA-?\d+$/.test(q)?'AA-'+String(+q.replace(/\D/g,'')).padStart(2,'0'):null;
  const L=(S.D||[]).filter(x=>{const z=zOf(x.a);if(qa)return aaOf(x)===qa;const pp=z?[z.name,...['A','B'].flatMap(k=>[z.lead&&z.lead[k],...((z.own&&z.own[k])||[])]).map(person)].join(' '):'';return nz([x.a,x.mdl,x.st,x.mc,aaOf(x),pp].join(' ')).includes(q)}).slice(0,80);
- $('#res').innerHTML=L.length?L.map(x=>{const z=zOf(x.a);return `<div class="ri" data-a="${esc(x.a)}"><span class="aa" style="${z?'background:'+esc(z.color):''}">${esc(aaOf(x)||'–')}</span><div class="t"><b>${esc(x.a)}</b><span>${esc(x.mdl||'')} · ${esc(x.st||'')}${z?' · '+esc(z.name):''}</span></div></div>`}).join(''):'<div class="empty">ไม่พบเครื่องที่ตรงกับคำค้น</div>';
- $('#res').querySelectorAll('.ri').forEach(r=>r.onclick=()=>detail(r.dataset.a))}
+ $('#res').innerHTML=L.length?L.map(x=>{const z=zOf(x.a);return `<div class="ri" data-a="${esc(x.a)}"><span class="aa" style="${z?'background:'+esc(z.color):''}">${esc(aaOf(x)||'–')}</span><div class="t"><b>${esc(x.a)}</b><span>${esc(x.mdl||'')} · ${esc(x.st||'')}${z?' · '+esc(z.name):''}</span></div></div>`}).join(''):(otherMapHits(q)||'<div class="empty">ไม่พบเครื่องที่ตรงกับคำค้น</div>');
+ if(L.length&&!qa){const om=otherMapHits(q);if(om)$('#res').insertAdjacentHTML('beforeend',om)}
+ $('#res').querySelectorAll('.ri').forEach(r=>r.onclick=()=>detail(r.dataset.a));
+ $('#res').querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{VI=+b.dataset.mv;try{localStorage.setItem('eqv_map',RAW.maps[VI].id)}catch(x){}pickMap();renderAll()})}
 $('#q').oninput=()=>S&&sr();
 /* แท็บ */
 function go(p){if(p==='mp'&&!localStorage.getItem('eqv_sz')){SZ=0;setTimeout(mp,0)}document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===p));scrollTo(0,0);if(p==='sr')setTimeout(()=>$('#q').focus(),50)}
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go(b.dataset.p));
 /* ข้อมูล */
-function setData(d,src){S=d;$('#upd').textContent=(src==='cache'?'ข้อมูลที่เก็บไว้ในเครื่อง · ':'')+'อัปเดตล่าสุด '+fmtT(d.upd&&d.upd.at);renderAll()}
+let RAW=null,VI=0;
+function pickMap(){const d=RAW;if(d&&Array.isArray(d.maps)&&d.maps.length){let id=null;try{id=localStorage.getItem('eqv_map')}catch(e){}const i=d.maps.findIndex(m=>m.id===id);VI=i>=0?i:Math.min(VI,d.maps.length-1);S=Object.assign({R:d.R,upd:d.upd,L:d.L},d.maps[VI]);
+  const sel=$('#mapV');sel.innerHTML=d.maps.map((m,i)=>`<option value="${i}"${i===VI?' selected':''}>${esc(m.name)}</option>`).join('');sel.hidden=d.maps.length<2}else{S=d;$('#mapV').hidden=true}}
+$('#mapV').onchange=e=>{VI=+e.target.value;try{localStorage.setItem('eqv_map',RAW.maps[VI].id)}catch(x){}pickMap();renderAll()};
+function otherMapHits(q){if(!RAW||!Array.isArray(RAW.maps)||RAW.maps.length<2)return '';const o=RAW.maps.map((m,i)=>({i,name:m.name,n:(m.D||[]).filter(x=>nz([x.a,x.mdl,x.st,x.mc].join(' ')).includes(q)).length})).filter(m=>m.i!==VI&&m.n);
+ return o.length?'<div class="empty">'+o.map(m=>`พบ ${m.n} เครื่องใน <button class="btn" data-mv="${m.i}">${esc(m.name)}</button>`).join(' · ')+'</div>':''}
+function setData(d,src){RAW=d;pickMap();$('#upd').textContent=(src==='cache'?'ข้อมูลที่เก็บไว้ในเครื่อง · ':'')+'อัปเดตล่าสุด '+fmtT(d.upd&&d.upd.at);renderAll()}
 function banner(t){$('#ban').innerHTML=t?`<div class="banner">${t}</div>`:''}
 function useCache(msg){let c=null;try{c=JSON.parse(localStorage.getItem(CK)||'null')}catch(e){}
- if(c&&c.D){setData(c,'cache');$('#upd').textContent='ข้อมูลที่เก็บไว้ในเครื่อง (ออฟไลน์)';banner(esc(msg)+' · แสดงข้อมูลล่าสุดที่เคยโหลดไว้ในเครื่องนี้')}else{$('#upd').textContent='ไม่มีข้อมูล';banner(esc(msg)+' · ต้องเชื่อมอินเทอร์เน็ตแล้วเปิดใหม่');document.querySelectorAll('#kpis,#zlist').forEach(e=>e.innerHTML='')}}
+ if(c&&(c.D||c.maps)){setData(c,'cache');$('#upd').textContent='ข้อมูลที่เก็บไว้ในเครื่อง (ออฟไลน์)';banner(esc(msg)+' · แสดงข้อมูลล่าสุดที่เคยโหลดไว้ในเครื่องนี้')}else{$('#upd').textContent='ไม่มีข้อมูล';banner(esc(msg)+' · ต้องเชื่อมอินเทอร์เน็ตแล้วเปิดใหม่');document.querySelectorAll('#kpis,#zlist').forEach(e=>e.innerHTML='')}}
 async function boot(){
- try{const r=await fetch('../index.html',{cache:'no-cache'});const t=await r.text();
-  const m=t.match(/<script id="seed" type="application\/json">([\s\S]*?)<\/script>/);if(!m)throw new Error('ไม่พบข้อมูลในหน้าแอปหลัก');
-  const d=JSON.parse(m[1]);try{localStorage.setItem(CK,JSON.stringify(d))}catch(e){}banner('');setData(d,'live');
-  $('#upd').textContent='ข้อมูลจากแผนผังฉบับล่าสุดบนเว็บ';
+ try{const r=await fetch('../data.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();
+  try{localStorage.setItem(CK,JSON.stringify(d))}catch(e){}banner('');setData(d,'live');
  }catch(e){useCache('โหลดข้อมูลไม่ได้')}}
+setInterval(()=>{if(!document.hidden)boot()},90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)boot()});
 boot();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
